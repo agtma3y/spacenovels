@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Browse Novels — Space Novels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04050f;--bg2:#070818;--card:#0d0f22;--border:#1a1d3a;--border2:#242850;--accent:#00d4ff;--accent2:#0099cc;--accent3:#7c3aed;--accent4:#a855f7;--gold:#f59e0b;--green:#10b981;--red:#ef4444;--orange:#f97316;--text:#e2e8f0;--text2:#94a3b8;--text3:#475569;--glow:0 0 20px rgba(0,212,255,.3);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow-x:hidden;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.025) 2px,rgba(0,0,0,.025) 4px);pointer-events:none;z-index:9999;}
+::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:var(--bg2);}::-webkit-scrollbar-thumb{background:var(--border2);}::-webkit-scrollbar-thumb:hover{background:var(--accent);}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:64px;background:rgba(4,5,15,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:900;letter-spacing:.1em;color:var(--accent);text-decoration:none;text-shadow:var(--glow);}
+.nav-logo span{color:var(--text2);font-weight:400;}
+.nav-links{display:flex;align-items:center;gap:2rem;list-style:none;}
+.nav-links a{color:var(--text2);text-decoration:none;font-size:.9rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;transition:color .2s;}
+.nav-links a:hover,.nav-links a.active{color:var(--accent);}
+.nav-actions{display:flex;align-items:center;gap:1rem;}
+.btn-ghost{padding:.4rem 1.2rem;border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:'Rajdhani',sans-serif;font-size:.85rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn-primary{padding:.4rem 1.4rem;background:var(--accent);border:1px solid var(--accent);color:var(--bg);font-family:'Rajdhani',sans-serif;font-size:.85rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;}
+.btn-primary:hover{background:var(--accent2);}
+
+.page-header{padding:6rem 4rem 2rem;border-bottom:1px solid var(--border);}
+.page-title{font-family:'Orbitron',monospace;font-size:1.6rem;font-weight:900;color:var(--text);margin-bottom:.4rem;}
+.page-sub{font-size:.9rem;color:var(--text3);}
+
+.browse-layout{display:grid;grid-template-columns:260px 1fr;gap:0;min-height:calc(100vh - 120px);}
+
+/* SIDEBAR FILTERS */
+.filters-sidebar{border-right:1px solid var(--border);padding:2rem 1.5rem;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto;}
+.filter-section{margin-bottom:2rem;}
+.filter-title{font-family:'Orbitron',monospace;font-size:.65rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);margin-bottom:.8rem;padding-bottom:.5rem;border-bottom:1px solid var(--border);}
+.filter-options{display:flex;flex-direction:column;gap:.3rem;}
+.filter-option{display:flex;align-items:center;gap:.6rem;cursor:pointer;padding:.3rem .4rem;transition:background .2s;border-radius:2px;}
+.filter-option:hover{background:rgba(255,255,255,.03);}
+.filter-option input[type=checkbox]{accent-color:var(--accent);cursor:pointer;}
+.filter-option label{font-size:.82rem;color:var(--text2);cursor:pointer;flex:1;}
+.filter-option .count{font-size:.7rem;color:var(--text3);font-family:'Orbitron',monospace;}
+
+.filter-select-full{width:100%;padding:.5rem .8rem;background:rgba(255,255,255,.03);border:1px solid var(--border2);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:.85rem;outline:none;cursor:pointer;}
+.filter-select-full option{background:var(--bg);}
+
+.filter-range{display:flex;align-items:center;gap:.5rem;font-size:.78rem;color:var(--text3);}
+.filter-range input{flex:1;accent-color:var(--accent);}
+
+.active-filters{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.2rem;}
+.active-filter{display:flex;align-items:center;gap:.3rem;padding:.2rem .6rem;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);color:var(--accent);font-size:.7rem;font-weight:600;letter-spacing:.05em;}
+.active-filter button{background:none;border:none;color:var(--accent);cursor:pointer;font-size:.8rem;line-height:1;padding:0 0 0 .2rem;}
+
+.clear-filters{width:100%;padding:.5rem;background:transparent;border:1px solid var(--border);color:var(--text3);font-family:'Orbitron',monospace;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .2s;margin-top:1rem;}
+.clear-filters:hover{border-color:var(--red);color:var(--red);}
+
+/* MAIN CONTENT */
+.browse-main{padding:1.5rem 2rem;}
+
+.browse-controls{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.8rem;}
+.results-count{font-size:.82rem;color:var(--text3);}
+.results-count span{color:var(--text);font-weight:700;}
+
+.sort-controls{display:flex;align-items:center;gap:.8rem;}
+.sort-select{padding:.4rem .8rem;background:var(--card);border:1px solid var(--border2);color:var(--text2);font-family:'Rajdhani',sans-serif;font-size:.82rem;outline:none;cursor:pointer;}
+.sort-select option{background:var(--bg);}
+
+.view-toggle{display:flex;border:1px solid var(--border);}
+.view-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:.9rem;transition:all .2s;}
+.view-btn.active,.view-btn:hover{background:rgba(0,212,255,.08);color:var(--accent);}
+
+/* GRID VIEW */
+.novels-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1.2rem;}
+.novel-card{position:relative;border:1px solid var(--border);background:var(--card);overflow:hidden;cursor:pointer;transition:all .3s;text-decoration:none;display:block;}
+.novel-card:hover{border-color:var(--accent);transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.5),0 0 20px rgba(0,212,255,.08);}
+.novel-cover{width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:900;transition:transform .3s;}
+.novel-card:hover .novel-cover{transform:scale(1.04);}
+.novel-info{padding:.8rem;}
+.genre-tag{font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.15rem .5rem;border:1px solid;margin-bottom:.5rem;display:inline-block;}
+.genre-sci-fi{color:var(--accent);border-color:rgba(0,212,255,.3);background:rgba(0,212,255,.06);}
+.genre-action{color:var(--orange);border-color:rgba(249,115,22,.3);background:rgba(249,115,22,.06);}
+.genre-fantasy{color:var(--accent4);border-color:rgba(168,85,247,.3);background:rgba(168,85,247,.06);}
+.genre-thriller{color:var(--red);border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.06);}
+.genre-system{color:var(--green);border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.06);}
+.genre-reborn{color:var(--gold);border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.06);}
+.genre-horror{color:#6366f1;border-color:rgba(99,102,241,.3);background:rgba(99,102,241,.06);}
+.genre-mystery{color:#06b6d4;border-color:rgba(6,182,212,.3);background:rgba(6,182,212,.06);}
+.novel-title{font-family:'Orbitron',monospace;font-size:.72rem;font-weight:700;color:var(--text);margin-bottom:.3rem;line-height:1.3;letter-spacing:.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.novel-meta{display:flex;align-items:center;justify-content:space-between;font-size:.65rem;color:var(--text3);}
+.novel-rating{color:var(--gold);font-weight:700;}
+.novel-status-dot{width:5px;height:5px;border-radius:50%;display:inline-block;margin-right:.2rem;}
+.dot-ongoing{background:var(--green);}
+.dot-completed{background:var(--accent);}
+.dot-hiatus{background:var(--gold);}
+
+/* LIST VIEW */
+.novels-list{display:flex;flex-direction:column;gap:0;border:1px solid var(--border);}
+.novel-list-item{display:grid;grid-template-columns:80px 1fr auto;gap:1.2rem;align-items:start;padding:1rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;transition:background .2s;text-decoration:none;}
+.novel-list-item:last-child{border-bottom:none;}
+.novel-list-item:hover{background:rgba(0,212,255,.03);}
+.list-cover{width:80px;height:112px;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:1rem;font-weight:900;border:1px solid var(--border);flex-shrink:0;}
+.list-info .list-title{font-family:'Orbitron',monospace;font-size:.88rem;font-weight:700;color:var(--text);margin-bottom:.3rem;letter-spacing:.02em;}
+.list-info .list-author{font-size:.78rem;color:var(--text3);margin-bottom:.5rem;}
+.list-info .list-desc{font-size:.82rem;color:var(--text2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:.6rem;}
+.list-info .list-tags{display:flex;gap:.4rem;flex-wrap:wrap;}
+.list-stats{display:flex;flex-direction:column;align-items:flex-end;gap:.4rem;min-width:90px;}
+.list-rating{font-size:1rem;font-weight:700;color:var(--gold);font-family:'Orbitron',monospace;}
+.list-stat{font-size:.68rem;color:var(--text3);}
+
+/* PAGINATION */
+.pagination{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:2rem 0;}
+.pg-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);background:transparent;color:var(--text3);font-family:'Orbitron',monospace;font-size:.7rem;cursor:pointer;transition:all .2s;}
+.pg-btn.active,.pg-btn:hover{border-color:var(--accent);color:var(--accent);}
+.pg-btn.disabled{opacity:.3;pointer-events:none;}
+.pg-dots{color:var(--text3);font-size:.8rem;padding:0 .4rem;}
+
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">SPACE<span>NOVELS</span></a>
+  <ul class="nav-links">
+    <li><a href="browse.html" class="active">Browse</a></li>
+    <li><a href="rankings.html">Rankings</a></li>
+    <li><a href="genres.html">Genres</a></li>
+    <li><a href="news.html">News</a></li>
+    <li><a href="write.html">Write</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="auth.html" class="btn-ghost">Sign In</a>
+    <a href="auth.html#register" class="btn-primary">Join Free</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-title">Browse Novels</div>
+  <div class="page-sub">12,340 novels across all genres · Updated constantly</div>
+</div>
+
+<div class="browse-layout">
+  <!-- SIDEBAR -->
+  <aside class="filters-sidebar">
+    <div class="active-filters" id="activeFilters"></div>
+
+    <div class="filter-section">
+      <div class="filter-title">Genre</div>
+      <div class="filter-options">
+        <div class="filter-option"><input type="checkbox" id="g1" onchange="updateFilters()"><label for="g1">Sci-Fi</label><span class="count">3.2K</span></div>
+        <div class="filter-option"><input type="checkbox" id="g2" onchange="updateFilters()"><label for="g2">Fantasy</label><span class="count">2.8K</span></div>
+        <div class="filter-option"><input type="checkbox" id="g3" onchange="updateFilters()"><label for="g3">Action</label><span class="count">2.0K</span></div>
+        <div class="filter-option"><input type="checkbox" id="g4" onchange="updateFilters()"><label for="g4">System / LitRPG</label><span class="count">1.5K</span></div>
+        <div class="filter-option"><input type="checkbox" id="g5" onchange="updateFilters()"><label for="g5">Thriller</label><span class="count">980</span></div>
+        <div class="filter-option"><input type="checkbox" id="g6" onchange="updateFilters()"><label for="g6">Reborn / Isekai</label><span class="count">1.1K</span></div>
+        <div class="filter-option"><input type="checkbox" id="g7" onchange="updateFilters()"><label for="g7">Horror</label><span class="count">620</span></div>
+        <div class="filter-option"><input type="checkbox" id="g8" onchange="updateFilters()"><label for="g8">Mystery</label><span class="count">740</span></div>
+        <div class="filter-option"><input type="checkbox" id="g9" onchange="updateFilters()"><label for="g9">Historical</label><span class="count">510</span></div>
+        <div class="filter-option"><input type="checkbox" id="g10" onchange="updateFilters()"><label for="g10">Mecha</label><span class="count">380</span></div>
+        <div class="filter-option"><input type="checkbox" id="g11" onchange="updateFilters()"><label for="g11">Apocalypse</label><span class="count">690</span></div>
+        <div class="filter-option"><input type="checkbox" id="g12" onchange="updateFilters()"><label for="g12">Martial Arts</label><span class="count">850</span></div>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">Status</div>
+      <div class="filter-options">
+        <div class="filter-option"><input type="checkbox" id="s1" onchange="updateFilters()"><label for="s1">Ongoing</label><span class="count">8.4K</span></div>
+        <div class="filter-option"><input type="checkbox" id="s2" onchange="updateFilters()"><label for="s2">Completed</label><span class="count">3.1K</span></div>
+        <div class="filter-option"><input type="checkbox" id="s3" onchange="updateFilters()"><label for="s3">On Hiatus</label><span class="count">840</span></div>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">Language</div>
+      <div class="filter-options">
+        <div class="filter-option"><input type="checkbox" id="l1" onchange="updateFilters()"><label for="l1">English</label><span class="count">9.8K</span></div>
+        <div class="filter-option"><input type="checkbox" id="l2" onchange="updateFilters()"><label for="l2">Arabic</label><span class="count">2.5K</span></div>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">Chapters</div>
+      <div style="margin-top:.5rem;">
+        <select class="filter-select-full" onchange="updateFilters()">
+          <option value="">Any length</option>
+          <option>Short (1–50 ch)</option>
+          <option>Medium (51–200 ch)</option>
+          <option>Long (201–500 ch)</option>
+          <option>Epic (500+ ch)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">Min. Rating</div>
+      <div class="filter-range">
+        <span>0</span>
+        <input type="range" min="0" max="5" step="0.5" value="0" id="ratingRange" oninput="document.getElementById('ratingVal').textContent=this.value+'★'">
+        <span>5</span>
+        <span id="ratingVal" style="font-family:'Orbitron',monospace;font-size:.72rem;color:var(--gold);">0★</span>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">Content</div>
+      <div class="filter-options">
+        <div class="filter-option"><input type="checkbox" checked><label>All Ages</label></div>
+        <div class="filter-option"><input type="checkbox"><label>Mature (16+)</label></div>
+      </div>
+    </div>
+
+    <button class="clear-filters" onclick="clearAllFilters()">✕ Clear All Filters</button>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="browse-main">
+    <div class="browse-controls">
+      <div class="results-count">Showing <span>12,340</span> novels</div>
+      <div class="sort-controls">
+        <select class="sort-select" id="sortSelect" onchange="updateSort()">
+          <option value="popular">Most Popular</option>
+          <option value="latest">Latest Update</option>
+          <option value="rating">Top Rated</option>
+          <option value="new">Newest First</option>
+          <option value="reads">Most Read</option>
+          <option value="chapters">Most Chapters</option>
+        </select>
+        <div class="view-toggle">
+          <button class="view-btn active" id="gridViewBtn" onclick="setView('grid')" title="Grid">⊞</button>
+          <button class="view-btn" id="listViewBtn" onclick="setView('list')" title="List">≡</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRID VIEW -->
+    <div class="novels-grid" id="gridView">
+      <a href="novel.html" class="novel-card"><div class="novel-cover" style="background:linear-gradient(135deg,#0a0520,#1a0a40,#0d1a40);color:rgba(0,212,255,.15)">VOID</div><div class="novel-info"><span class="genre-tag genre-sci-fi">Sci-Fi</span><div class="novel-title">Void Protocol: The Last Administrator</div><div class="novel-meta"><span class="novel-rating">★ 4.9</span><span><span class="novel-status-dot dot-ongoing"></span>847 ch</span></div></div></a>
+      <a href="novel.html" class="novel-card"><div class="novel-cover" style="background:linear-gradient(135deg,#1a0505,#3d0a0a);color:rgba(239,68,68,.15)">IRON</div><div class="novel-info"><span class="genre-tag genre-action">Action</span><div class="novel-title">Iron Ascension</div><div class="novel-meta"><span class="novel-rating">★ 4.8</span><span><span class="novel-status-dot dot-ongoing"></span>412 ch</span></div></div></a>
+      <a href="novel.html" class="novel-card"><div class="novel-cover" style="background:linear-gradient(135deg,#050d1a,#0a1f3d);color:rgba(0,212,255,.12)">NOVA</div><div class="novel-info"><span class="genre-tag genre-sci-fi">Sci-Fi</span><div class="novel-title">NOVA Signal</div><div class="novel-meta"><span class="novel-rating">★ 4.7</span><span><span class="novel-status-dot dot-completed"></span>156 ch</span></div></div></a>
+      <a href="novel.html" class="novel-card"><div class="novel-cover" style="background:linear-gradient(135deg,#0d0520,#1a0a3d);color:rgba(168,85,247,.15)">DARK</div><div class="novel-info"><span class="genre-tag genre-fantasy">Fantasy</span><div class="novel-title">Dark Matter Protocol</div><div class="novel-meta"><span class="novel-rating">★ 4.6</span><span><span class="novel-status-dot dot-ongoing"></span>289 ch</span></div></div></a>
+      <a href="novel.html" class="novel-card"><div class="novel-cover" style="background:linear-gradient(135deg,#051a0a,#0a3d1a);color:rgba(16,185,129,.15)">EMPR</div><div class="novel-info"><span class="genre-tag genre-reborn">Reborn</span><div class="novel-title">Emperor's Algorithm</div><div class="novel-meta"><span class="novel-rating">★ 4.5</span><span><span class="novel-status-dot dot-ongoing"></span>47 ch</span></div></div></a>
+      <a href="novel.html" class="novel-card"><div class="novel-cover" style="background:linear-gradient(135deg,#1a1505,#3d2a0a);color:rgba(245,158,11,.15)">NBLR</div><div class="novel-info"><span class="genre-tag genre-fantasy">Fantasy</span><div class="novel-title">Nebula Throne</div><div class="novel-meta"><span class="novel-rating">★ 4.3</span><span><span class="novel-status-dot dot-ongoing"></span>12 ch</span></div></div></a>
+      <a href="novel.html" class="novel-card"><div class="novel-cover" style="background:linear-gradient(135deg,#050d1a,#0a2040);color:rgba(59,130,246,.15)">SYST</div><div class="novel-info"><span class="genre-tag genre-system">System</span><div class="novel-title">System Override</div><div class="novel-meta"><span class="novel-rating">★ 4.4</span><span><span class="novel-status-dot dot-ongoing"></span>203 ch</span></div></div></a>
+      <a href="novel.html" class="novel-card"><div class="novel-cover" style="background:linear-gradient(135deg,#1a0a05,#3d1a0a);color:rgba(249,115,22,.15)">LAST</div><div class="novel-info"><span class="genre-tag genre-thriller">Thriller</span><div class="novel-title">Last Signal</div><div class="novel-meta"><span class="novel-rating">★ 4.6</span><span><span class="novel-status-dot dot-completed"></span>312 ch</span></div></div></a>
+      <a href="novel.html" class="novel-card"><div class="novel-cover" style="background:linear-gradient(135deg,#140520,#2a0a40);color:rgba(168,85,247,.12)">ECHO</div><div class="novel-info"><span class="genre-tag genre-horror">Horror</span><div class="novel-title">Echo of the Deep</div><div class="novel-meta"><span class="novel-rating">★ 4.2</span><span><span class="novel-status-dot dot-ongoing"></span>88 ch</span></div></div></a>
+      <a href="novel.html" class="novel-card"><div class="novel-cover" style="background:linear-gradient(135deg,#051a1a,#0a3d3d);color:rgba(6,182,212,.15)">GRVT</div><div class="novel-info"><span class="genre-tag genre-mystery">Mystery</span><div class="novel-title">Gravity's Edge</div><div class="novel-meta"><span class="novel-rating">★ 4.1</span><span><span class="novel-status-dot dot-hiatus"></span>67 ch</span></div></div></a>
+      <a href="novel.html" class="novel-card"><div class="novel-cover" style="background:linear-gradient(135deg,#0a1a05,#203d0a);color:rgba(132,204,22,.15)">MECH</div><div class="novel-info"><span class="genre-tag genre-sci-fi">Mecha</span><div class="novel-title">Mech Commander Zero</div><div class="novel-meta"><span class="novel-rating">★ 4.3</span><span><span class="novel-status-dot dot-ongoing"></span>144 ch</span></div></div></a>
+      <a href="novel.html" class="novel-card"><div class="novel-cover" style="background:linear-gradient(135deg,#1a0514,#3d0a28);color:rgba(236,72,153,.12)">APOC</div><div class="novel-info"><span class="genre-tag genre-action">Apocalypse</span><div class="novel-title">Apocalypse Protocol</div><div class="novel-meta"><span class="novel-rating">★ 4.0</span><span><span class="novel-status-dot dot-ongoing"></span>231 ch</span></div></div></a>
+    </div>
+
+    <!-- LIST VIEW -->
+    <div class="novels-list hidden" id="listView">
+      <a href="novel.html" class="novel-list-item"><div class="list-cover" style="background:linear-gradient(135deg,#0a0520,#1a0a40);color:rgba(0,212,255,.2)">VOID</div><div class="list-info"><div class="list-title">Void Protocol: The Last Administrator</div><div class="list-author">by NexusWriter · 847 chapters · Updated 3h ago</div><div class="list-desc">In 2387, maintenance technician Zhang Wei wakes to find he's the last surviving administrator of a collapsed galactic network. Armed with a mysterious system called VOID, he must rebuild civilization or watch it collapse for good.</div><div class="list-tags"><span class="genre-tag genre-sci-fi">Sci-Fi</span><span class="genre-tag genre-system">System</span><span class="genre-tag genre-action">Action</span></div></div><div class="list-stats"><div class="list-rating">★ 4.9</div><div class="list-stat">4.2M reads</div><div class="list-stat">94K followers</div><div class="list-stat" style="color:var(--green);">Ongoing</div></div></a>
+      <a href="novel.html" class="novel-list-item"><div class="list-cover" style="background:linear-gradient(135deg,#1a0505,#3d0a0a);color:rgba(239,68,68,.2)">IRON</div><div class="list-info"><div class="list-title">Iron Ascension</div><div class="list-author">by SteelPen · 412 chapters · Updated 1h ago</div><div class="list-desc">Reborn into a world of brutal cultivation with memories of his past life, Zhao Tie must navigate politics, warfare, and the mysteries of a universe that runs on iron will.</div><div class="list-tags"><span class="genre-tag genre-action">Action</span><span class="genre-tag genre-reborn">Reborn</span></div></div><div class="list-stats"><div class="list-rating">★ 4.8</div><div class="list-stat">2.1M reads</div><div class="list-stat">61K followers</div><div class="list-stat" style="color:var(--green);">Ongoing</div></div></a>
+      <a href="novel.html" class="novel-list-item"><div class="list-cover" style="background:linear-gradient(135deg,#050d1a,#0a1f3d);color:rgba(0,212,255,.15)">NOVA</div><div class="list-info"><div class="list-title">NOVA Signal</div><div class="list-author">by StarForge · 156 chapters · COMPLETED</div><div class="list-desc">A cryptic signal from the edge of the known universe sends astrophysicist Lena Kael on a mission that will rewrite everything humanity believes about its origins.</div><div class="list-tags"><span class="genre-tag genre-sci-fi">Sci-Fi</span><span class="genre-tag genre-thriller">Thriller</span></div></div><div class="list-stats"><div class="list-rating">★ 4.7</div><div class="list-stat">890K reads</div><div class="list-stat">22K followers</div><div class="list-stat" style="color:var(--accent);">Completed</div></div></a>
+    </div>
+
+    <div class="pagination">
+      <button class="pg-btn disabled">←</button>
+      <button class="pg-btn active">1</button>
+      <button class="pg-btn">2</button>
+      <button class="pg-btn">3</button>
+      <button class="pg-btn">4</button>
+      <button class="pg-btn">5</button>
+      <span class="pg-dots">...</span>
+      <button class="pg-btn">617</button>
+      <button class="pg-btn">→</button>
+    </div>
+  </main>
+</div>
+
+<script>
+function setView(v) {
+  const grid = document.getElementById('gridView');
+  const list = document.getElementById('listView');
+  const gb = document.getElementById('gridViewBtn');
+  const lb = document.getElementById('listViewBtn');
+  if(v==='grid'){grid.classList.remove('hidden');list.classList.add('hidden');gb.classList.add('active');lb.classList.remove('active');}
+  else{list.classList.remove('hidden');grid.classList.add('hidden');lb.classList.add('active');gb.classList.remove('active');}
+}
+
+function updateFilters(){
+  const af = document.getElementById('activeFilters');
+  af.innerHTML='';
+  document.querySelectorAll('.filters-sidebar input[type=checkbox]:checked').forEach(cb=>{
+    const label = cb.nextElementSibling?.textContent || cb.id;
+    const tag = document.createElement('div');
+    tag.className='active-filter';
+    tag.innerHTML=label+'<button onclick="this.parentElement.remove();document.getElementById(\''+cb.id+'\').checked=false">×</button>';
+    af.appendChild(tag);
+  });
+}
+
+function clearAllFilters(){
+  document.querySelectorAll('.filters-sidebar input[type=checkbox]').forEach(cb=>cb.checked=false);
+  document.getElementById('activeFilters').innerHTML='';
+}
+
+function updateSort(){
+  // Demo — would trigger API call
+  console.log('Sort by:', document.getElementById('sortSelect').value);
+}
+
+// Read URL params
+const params = new URLSearchParams(window.location.search);
+const genre = params.get('genre');
+if(genre) {
+  const map = {'scifi':'g1','fantasy':'g2','action':'g3','system':'g4','thriller':'g5','reborn':'g6','horror':'g7','mystery':'g8','historical':'g9','mecha':'g10','apocalypse':'g11','martial':'g12'};
+  if(map[genre]) { document.getElementById(map[genre]).checked=true; updateFilters(); }
+}
+</script>
+</body>
+</html>

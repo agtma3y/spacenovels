@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — Space Novels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04050f;--bg2:#070818;--card:#0d0f22;--border:#1a1d3a;--border2:#242850;--accent:#00d4ff;--accent2:#0099cc;--accent3:#7c3aed;--accent4:#a855f7;--gold:#f59e0b;--green:#10b981;--red:#ef4444;--text:#e2e8f0;--text2:#94a3b8;--text3:#475569;--glow:0 0 20px rgba(0,212,255,.3);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;display:flex;flex-direction:column;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.025) 2px,rgba(0,0,0,.025) 4px);pointer-events:none;z-index:9999;}
+canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:64px;background:rgba(4,5,15,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:900;letter-spacing:.1em;color:var(--accent);text-decoration:none;text-shadow:var(--glow);}
+.nav-logo span{color:var(--text2);font-weight:400;}
+
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:80px 1rem 2rem;position:relative;z-index:1;}
+
+.auth-container{width:100%;max-width:440px;}
+
+.auth-bg-glow{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(0,212,255,.05) 0%,rgba(124,58,237,.03) 40%,transparent 70%);pointer-events:none;}
+
+.auth-logo{text-align:center;margin-bottom:2.5rem;}
+.auth-logo .logo{font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:900;color:var(--accent);text-shadow:var(--glow);letter-spacing:.1em;}
+.auth-logo .logo span{color:var(--text2);font-weight:400;}
+.auth-logo .tagline{font-size:.78rem;color:var(--text3);margin-top:.4rem;letter-spacing:.1em;text-transform:uppercase;}
+
+.tabs{display:flex;border:1px solid var(--border);margin-bottom:0;overflow:hidden;}
+.tab{flex:1;padding:.8rem;background:var(--card);border:none;color:var(--text3);font-family:'Orbitron',monospace;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.tab.active{background:rgba(0,212,255,.08);color:var(--accent);border-bottom:2px solid var(--accent);}
+.tab:hover:not(.active){color:var(--text2);}
+
+.auth-form{border:1px solid var(--border);border-top:none;background:var(--card);padding:2rem;}
+
+.form-group{margin-bottom:1.3rem;}
+.form-label{display:block;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.5rem;font-family:'Orbitron',monospace;}
+.form-input{width:100%;padding:.75rem 1rem;background:rgba(255,255,255,.03);border:1px solid var(--border2);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:.95rem;outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,212,255,.08);}
+.form-input::placeholder{color:var(--text3);}
+
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+
+.form-hint{font-size:.72rem;color:var(--text3);margin-top:.3rem;}
+.form-error{font-size:.72rem;color:var(--red);margin-top:.3rem;display:none;}
+
+.password-field{position:relative;}
+.password-toggle{position:absolute;right:.8rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);cursor:pointer;font-size:.85rem;transition:color .2s;}
+.password-toggle:hover{color:var(--accent);}
+
+.strength-bar{height:3px;background:var(--border);margin-top:.5rem;overflow:hidden;display:none;}
+.strength-fill{height:100%;width:0%;transition:width .3s,background .3s;}
+
+.agree-row{display:flex;align-items:flex-start;gap:.8rem;margin-bottom:1.5rem;}
+.agree-row input[type=checkbox]{width:14px;height:14px;margin-top:.15rem;accent-color:var(--accent);cursor:pointer;flex-shrink:0;}
+.agree-row label{font-size:.8rem;color:var(--text3);line-height:1.5;}
+.agree-row label a{color:var(--accent);text-decoration:none;}
+
+.btn-submit{width:100%;padding:.9rem;background:var(--accent);border:none;color:var(--bg);font-family:'Orbitron',monospace;font-size:.82rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .2s;margin-bottom:1.2rem;}
+.btn-submit:hover{background:var(--accent2);box-shadow:var(--glow);}
+.btn-submit:active{transform:scale(.99);}
+
+.divider{display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.divider span{font-size:.7rem;color:var(--text3);letter-spacing:.08em;white-space:nowrap;}
+
+.social-btns{display:flex;gap:.8rem;}
+.social-btn{flex:1;padding:.7rem;border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:'Rajdhani',sans-serif;font-size:.82rem;font-weight:600;letter-spacing:.05em;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.5rem;}
+.social-btn:hover{border-color:var(--border2);background:rgba(255,255,255,.03);}
+
+.form-footer{text-align:center;margin-top:1.5rem;font-size:.82rem;color:var(--text3);}
+.form-footer a{color:var(--accent);text-decoration:none;}
+
+.forgot-link{float:right;font-size:.72rem;color:var(--accent);text-decoration:none;margin-top:-.8rem;margin-bottom:1rem;display:block;}
+
+/* ROLE SELECTOR */
+.role-options{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1.3rem;}
+.role-card{border:1px solid var(--border2);background:transparent;padding:1rem;cursor:pointer;text-align:center;transition:all .2s;}
+.role-card.selected{border-color:var(--accent);background:rgba(0,212,255,.06);}
+.role-icon{font-size:1.5rem;margin-bottom:.4rem;}
+.role-name{font-family:'Orbitron',monospace;font-size:.7rem;font-weight:700;letter-spacing:.1em;color:var(--text2);}
+.role-card.selected .role-name{color:var(--accent);}
+.role-desc{font-size:.7rem;color:var(--text3);margin-top:.2rem;}
+
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border2);}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="auth-bg-glow"></div>
+
+<nav>
+  <a href="index.html" class="nav-logo">SPACE<span>NOVELS</span></a>
+</nav>
+
+<main>
+  <div class="auth-container">
+    <div class="auth-logo">
+      <div class="logo">SPACE<span>NOVELS</span></div>
+      <div class="tagline">Your Gateway to Other Worlds</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="loginTab" onclick="showLogin()">Sign In</button>
+      <button class="tab" id="registerTab" onclick="showRegister()">Create Account</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div class="auth-form" id="loginForm">
+      <div class="form-group">
+        <label class="form-label">Email or Username</label>
+        <input type="text" class="form-input" placeholder="your@email.com" id="loginEmail">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="password-field">
+          <input type="password" class="form-input" placeholder="••••••••" id="loginPass">
+          <button class="password-toggle" onclick="togglePass('loginPass', this)" type="button">👁</button>
+        </div>
+        <a href="#" class="forgot-link">Forgot password?</a>
+      </div>
+      <button class="btn-submit" onclick="handleLogin()">Initiate Connection →</button>
+      <div class="divider"><span>or continue with</span></div>
+      <div class="social-btns">
+        <button class="social-btn">G · Google</button>
+        <button class="social-btn">◆ Discord</button>
+      </div>
+      <div class="form-footer">Don't have an account? <a href="#" onclick="showRegister()">Join for free</a></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div class="auth-form" id="registerForm" style="display:none;">
+      <div class="form-group">
+        <label class="form-label">I am joining as</label>
+        <div class="role-options">
+          <div class="role-card selected" id="roleReader" onclick="selectRole('reader')">
+            <div class="role-icon">📚</div>
+            <div class="role-name">Reader</div>
+            <div class="role-desc">Explore and read novels</div>
+          </div>
+          <div class="role-card" id="roleWriter" onclick="selectRole('writer')">
+            <div class="role-icon">✍️</div>
+            <div class="role-name">Author</div>
+            <div class="role-desc">Publish your stories</div>
+          </div>
+        </div>
+      </div>
+      <div class="input-row">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input type="text" class="form-input" placeholder="Alex">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input type="text" class="form-input" placeholder="Nova">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" class="form-input" placeholder="your_username" id="regUsername" oninput="checkUsername()">
+        <div class="form-hint" id="usernameHint">Only letters, numbers, underscores. Min 3 characters.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="password-field">
+          <input type="password" class="form-input" placeholder="••••••••" id="regPass" oninput="checkStrength()">
+          <button class="password-toggle" onclick="togglePass('regPass', this)" type="button">👁</button>
+        </div>
+        <div class="strength-bar" id="strengthBar">
+          <div class="strength-fill" id="strengthFill"></div>
+        </div>
+        <div class="form-hint" id="strengthHint">Minimum 8 characters.</div>
+      </div>
+      <div class="agree-row">
+        <input type="checkbox" id="agreeTerms">
+        <label for="agreeTerms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. I confirm I am 13 years or older.</label>
+      </div>
+      <button class="btn-submit" onclick="handleRegister()">Launch Into Space Novels →</button>
+      <div class="divider"><span>or continue with</span></div>
+      <div class="social-btns">
+        <button class="social-btn">G · Google</button>
+        <button class="social-btn">◆ Discord</button>
+      </div>
+      <div class="form-footer">Already have an account? <a href="#" onclick="showLogin()">Sign in</a></div>
+    </div>
+  </div>
+</main>
+
+<script>
+// STARS
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+const stars = Array.from({length:150}, () => ({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.2,a:Math.random(),t:Math.random()*Math.PI*2,s:0.004+Math.random()*0.003}));
+function drawStars(){ctx.clearRect(0,0,canvas.width,canvas.height);stars.forEach(s=>{s.t+=s.s;const a=s.a*(0.5+0.5*Math.sin(s.t));ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(160,200,255,${a})`;ctx.fill();});requestAnimationFrame(drawStars);}
+drawStars();
+window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight;});
+
+function showLogin(){
+  document.getElementById('loginForm').style.display='block';
+  document.getElementById('registerForm').style.display='none';
+  document.getElementById('loginTab').classList.add('active');
+  document.getElementById('registerTab').classList.remove('active');
+}
+
+function showRegister(){
+  document.getElementById('loginForm').style.display='none';
+  document.getElementById('registerForm').style.display='block';
+  document.getElementById('loginTab').classList.remove('active');
+  document.getElementById('registerTab').classList.add('active');
+}
+
+// Check URL hash
+if (window.location.hash === '#register') showRegister();
+
+function togglePass(id, btn){
+  const inp = document.getElementById(id);
+  if(inp.type==='password'){inp.type='text';btn.textContent='🔒';}
+  else{inp.type='password';btn.textContent='👁';}
+}
+
+function selectRole(role){
+  document.getElementById('roleReader').classList.toggle('selected', role==='reader');
+  document.getElementById('roleWriter').classList.toggle('selected', role==='writer');
+}
+
+function checkUsername(){
+  const v = document.getElementById('regUsername').value;
+  const hint = document.getElementById('usernameHint');
+  if(v.length >= 3 && /^[a-zA-Z0-9_]+$/.test(v)){
+    hint.textContent = '✓ Username looks good!';
+    hint.style.color='var(--green)';
+  } else if(v.length > 0){
+    hint.textContent = 'Username must be 3+ characters, letters/numbers/underscores only.';
+    hint.style.color='var(--red)';
+  } else {
+    hint.textContent='Only letters, numbers, underscores. Min 3 characters.';
+    hint.style.color='';
+  }
+}
+
+function checkStrength(){
+  const v = document.getElementById('regPass').value;
+  const bar = document.getElementById('strengthBar');
+  const fill = document.getElementById('strengthFill');
+  const hint = document.getElementById('strengthHint');
+  bar.style.display='block';
+  let score=0;
+  if(v.length>=8)score++;
+  if(v.length>=12)score++;
+  if(/[A-Z]/.test(v))score++;
+  if(/[0-9]/.test(v))score++;
+  if(/[^A-Za-z0-9]/.test(v))score++;
+  const pct=(score/5)*100;
+  fill.style.width=pct+'%';
+  const colors=['#ef4444','#f97316','#f59e0b','#10b981','#00d4ff'];
+  const labels=['Very Weak','Weak','Fair','Strong','Very Strong'];
+  fill.style.background=colors[score-1]||colors[0];
+  hint.textContent=v.length>0?(labels[score-1]||'Very Weak'):('Minimum 8 characters.');
+  hint.style.color=colors[score-1]||'';
+}
+
+function handleLogin(){
+  const e=document.getElementById('loginEmail').value;
+  const p=document.getElementById('loginPass').value;
+  if(!e||!p){alert('Please fill in all fields.');return;}
+  // Demo — redirect to home
+  window.location.href='index.html';
+}
+
+function handleRegister(){
+  if(!document.getElementById('agreeTerms').checked){alert('Please agree to the Terms of Service.');return;}
+  window.location.href='index.html';
+}
+</script>
+</body>
+</html>

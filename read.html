@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading — Void Protocol Ch.1 — Space Novels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Cairo:wght@300;400;600;700&family=Literata:ital,opsz,wght@0,7..72,300..700;1,7..72,300..400&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* THEMES */
+  --bg:#04050f;--bg2:#070818;--card:#0d0f22;
+  --border:#1a1d3a;--border2:#242850;
+  --accent:#00d4ff;--accent2:#0099cc;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#475569;
+  --glow:0 0 20px rgba(0,212,255,.3);
+  /* READING */
+  --read-bg:#04050f;
+  --read-text:#ddd8cf;
+  --read-text2:#7a7570;
+  --read-font:'Merriweather',serif;
+  --read-size:18px;
+  --read-width:680px;
+  --read-line:1.9;
+}
+.theme-dark{--read-bg:#04050f;--read-text:#ddd8cf;--read-text2:#7a7570;}
+.theme-dim{--read-bg:#111218;--read-text:#c8c0b5;--read-text2:#6a6560;}
+.theme-sepia{--read-bg:#1a1510;--read-text:#d4c5a9;--read-text2:#8a7a60;}
+.theme-light{--read-bg:#f5f2ed;--read-text:#1a1a1a;--read-text2:#888;}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--read-bg);color:var(--read-text);font-family:var(--read-font);transition:background .3s,color .3s;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);}
+
+/* TOP BAR */
+.read-topbar{position:fixed;top:0;left:0;right:0;z-index:100;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;background:rgba(4,5,15,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:opacity .3s;}
+.read-topbar.hidden{opacity:0;pointer-events:none;}
+
+.topbar-left{display:flex;align-items:center;gap:1rem;}
+.back-btn{color:var(--text2);text-decoration:none;font-family:'Rajdhani',sans-serif;font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:.4rem;transition:color .2s;}
+.back-btn:hover{color:var(--accent);}
+.topbar-title{font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;color:var(--text2);letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px;}
+.topbar-ch{font-size:.72rem;color:var(--text3);}
+
+.topbar-right{display:flex;align-items:center;gap:.5rem;}
+.icon-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--border);cursor:pointer;color:var(--text2);font-size:.9rem;transition:all .2s;position:relative;}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent);}
+.icon-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.08);}
+
+/* PROGRESS BAR */
+.read-progress{position:fixed;top:52px;left:0;right:0;height:2px;background:rgba(255,255,255,.05);z-index:99;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width .1s;}
+
+/* SETTINGS PANEL */
+.settings-panel{position:fixed;top:52px;right:0;width:300px;height:calc(100vh - 52px);background:var(--bg);border-left:1px solid var(--border);z-index:98;padding:1.5rem;overflow-y:auto;transform:translateX(100%);transition:transform .3s;}
+.settings-panel.open{transform:translateX(0);}
+
+.settings-section{margin-bottom:2rem;}
+.settings-label{font-family:'Orbitron',monospace;font-size:.65rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);margin-bottom:1rem;}
+
+/* FONT SELECTOR */
+.font-options{display:flex;flex-direction:column;gap:.5rem;}
+.font-option{padding:.7rem 1rem;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;text-align:left;font-size:.85rem;transition:all .2s;}
+.font-option.active,.font-option:hover{border-color:var(--accent);color:var(--accent);}
+
+/* SIZE SLIDER */
+.size-control{display:flex;align-items:center;gap:.8rem;}
+.size-btn{width:32px;height:32px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.size-btn:hover{border-color:var(--accent);color:var(--accent);}
+.size-display{font-family:'Orbitron',monospace;font-size:.85rem;color:var(--text);min-width:45px;text-align:center;}
+
+/* THEME OPTIONS */
+.theme-options{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;}
+.theme-option{padding:.6rem;border:1px solid var(--border);cursor:pointer;text-align:center;font-size:.75rem;font-weight:600;transition:all .2s;background:transparent;}
+.theme-option.active,.theme-option:hover{border-color:var(--accent);}
+
+/* LINE HEIGHT */
+.slider-row{display:flex;align-items:center;gap:.8rem;}
+.slider{flex:1;appearance:none;height:2px;background:var(--border2);outline:none;cursor:pointer;}
+.slider::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:var(--accent);cursor:pointer;}
+.slider-val{font-family:'Orbitron',monospace;font-size:.78rem;color:var(--text2);min-width:30px;}
+
+/* WIDTH SLIDER */
+
+/* CHAPTER NAV BOTTOM */
+.chapter-nav{display:flex;align-items:center;justify-content:space-between;padding:2rem 0;max-width:var(--read-width);margin:0 auto;border-top:1px solid rgba(255,255,255,.06);}
+.nav-ch-btn{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--text3);transition:color .2s;}
+.nav-ch-btn:hover{color:var(--accent);}
+.nav-ch-btn .label{font-family:'Orbitron',monospace;font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:.2rem;}
+.nav-ch-btn .title{font-size:.82rem;font-weight:600;font-family:'Rajdhani',sans-serif;}
+.nav-ch-btn.prev{flex-direction:row;}
+.nav-ch-btn.next{flex-direction:row-reverse;text-align:right;}
+
+/* READING AREA */
+.reading-area{max-width:var(--read-width);margin:0 auto;padding:80px 2rem 4rem;}
+
+.chapter-header{margin-bottom:3rem;text-align:center;}
+.novel-ref{font-family:'Orbitron',monospace;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:.8rem;display:block;text-decoration:none;}
+.chapter-number{font-family:'Orbitron',monospace;font-size:.75rem;letter-spacing:.15em;color:var(--read-text2);margin-bottom:.6rem;text-transform:uppercase;}
+.chapter-title{font-family:'Orbitron',monospace;font-size:1.5rem;font-weight:900;color:var(--read-text);line-height:1.2;margin-bottom:1.2rem;}
+.chapter-meta{display:flex;align-items:center;justify-content:center;gap:1.5rem;font-family:'Rajdhani',sans-serif;font-size:.78rem;color:var(--read-text2);}
+.chapter-divider{width:60px;height:1px;background:linear-gradient(90deg,transparent,rgba(0,212,255,.4),transparent);margin:1.5rem auto 0;}
+
+/* CONTENT */
+.chapter-content{font-size:var(--read-size);line-height:var(--read-line);color:var(--read-text);}
+.chapter-content p{margin-bottom:1.4em;text-align:justify;}
+.chapter-content p.system-msg{font-family:'Orbitron',monospace;font-size:.82em;color:var(--accent);background:rgba(0,212,255,.04);border:1px solid rgba(0,212,255,.15);border-left:3px solid var(--accent);padding:1em 1.2em;line-height:1.6;margin:1.8em 0;}
+.chapter-content p.system-msg span{display:block;margin:.2em 0;}
+.chapter-content .dialogue{color:var(--read-text);font-style:italic;}
+.chapter-content hr{border:none;border-top:1px solid rgba(255,255,255,.08);margin:2.5em 0;}
+.chapter-content .scene-break{text-align:center;color:var(--read-text2);letter-spacing:.5em;margin:2em 0;font-family:'Orbitron',monospace;font-size:.7em;}
+
+/* BOTTOM COMMENTS */
+.bottom-comments{max-width:var(--read-width);margin:0 auto;padding:0 2rem 4rem;}
+.bottom-comments-title{font-family:'Orbitron',monospace;font-size:.85rem;font-weight:700;letter-spacing:.1em;color:var(--text);margin-bottom:1.5rem;display:flex;align-items:center;gap:.6rem;}
+.bottom-comments-title::before{content:'';display:block;width:3px;height:16px;background:var(--accent);}
+
+.mini-comment-box{border:1px solid var(--border);background:var(--card);padding:1rem;margin-bottom:1rem;}
+.mini-comment-box textarea{width:100%;background:transparent;border:none;color:var(--read-text);font-family:'Rajdhani',sans-serif;font-size:.85rem;resize:none;outline:none;min-height:60px;}
+.mini-comment-box textarea::placeholder{color:var(--text3);}
+.mini-comment-box-footer{display:flex;justify-content:flex-end;margin-top:.6rem;}
+
+.mini-comment{display:flex;gap:.8rem;padding:.8rem 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.mini-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent3),var(--accent));display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:white;flex-shrink:0;}
+.mini-comment-body .user{font-size:.78rem;font-weight:700;color:var(--text);margin-bottom:.2rem;}
+.mini-comment-body .text{font-size:.82rem;color:var(--text2);line-height:1.6;}
+.mini-comment-body .date{font-size:.68rem;color:var(--text3);margin-top:.3rem;}
+
+/* FLOATING TOOLBAR */
+.float-toolbar{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:0;background:rgba(7,8,24,.95);backdrop-filter:blur(20px);border:1px solid var(--border2);z-index:90;}
+.float-btn{display:flex;align-items:center;gap:.4rem;padding:.7rem 1.2rem;background:transparent;border:none;border-right:1px solid var(--border);color:var(--text2);font-family:'Orbitron',monospace;font-size:.65rem;font-weight:700;letter-spacing:.08em;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.float-btn:last-child{border-right:none;}
+.float-btn:hover{color:var(--accent);background:rgba(0,212,255,.05);}
+.float-btn.liked{color:var(--accent);}
+</style>
+</head>
+<body class="theme-dark">
+
+<!-- TOP BAR -->
+<div class="read-topbar" id="topbar">
+  <div class="topbar-left">
+    <a href="novel.html" class="back-btn">← Back</a>
+    <div>
+      <div class="topbar-title">Void Protocol: The Last Administrator</div>
+      <div class="topbar-ch">Chapter 1 · System: VOID — You Are the Last Administrator</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="icon-btn" onclick="toggleSettings()" id="settingsBtn" title="Settings">⚙</button>
+    <button class="icon-btn" onclick="toggleFullscreen()" title="Fullscreen">⛶</button>
+    <a href="index.html" class="icon-btn" title="Home" style="text-decoration:none;">⌂</a>
+  </div>
+</div>
+
+<!-- PROGRESS BAR -->
+<div class="read-progress"><div class="progress-fill" id="progressFill"></div></div>
+
+<!-- SETTINGS PANEL -->
+<div class="settings-panel" id="settingsPanel">
+  <div class="settings-section">
+    <div class="settings-label">Font Family</div>
+    <div class="font-options">
+      <button class="font-option active" onclick="setFont('Merriweather', this)">Merriweather (Serif)</button>
+      <button class="font-option" onclick="setFont('Rajdhani', this)" style="font-family:'Rajdhani',sans-serif;">Rajdhani (Sans)</button>
+      <button class="font-option" onclick="setFont('Cairo', this)" style="font-family:'Cairo',sans-serif;">Cairo (Arabic)</button>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-label">Font Size</div>
+    <div class="size-control">
+      <button class="size-btn" onclick="changeSize(-1)">−</button>
+      <div class="size-display" id="sizeDisplay">18px</div>
+      <button class="size-btn" onclick="changeSize(1)">+</button>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-label">Line Height</div>
+    <div class="slider-row">
+      <span style="font-size:.75rem;color:var(--text3);">Tight</span>
+      <input type="range" class="slider" id="lineSlider" min="14" max="24" value="19" oninput="setLineHeight(this.value)">
+      <span style="font-size:.75rem;color:var(--text3);">Loose</span>
+      <span class="slider-val" id="lineVal">1.9</span>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-label">Reading Width</div>
+    <div class="slider-row">
+      <span style="font-size:.75rem;color:var(--text3);">Narrow</span>
+      <input type="range" class="slider" id="widthSlider" min="400" max="900" value="680" step="10" oninput="setWidth(this.value)">
+      <span style="font-size:.75rem;color:var(--text3);">Wide</span>
+      <span class="slider-val" id="widthVal">680</span>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-label">Theme</div>
+    <div class="theme-options">
+      <button class="theme-option active" onclick="setTheme('theme-dark', this)" style="background:#04050f;color:#ddd8cf;border-color:rgba(0,212,255,.3);">Dark</button>
+      <button class="theme-option" onclick="setTheme('theme-dim', this)" style="background:#111218;color:#c8c0b5;">Dim</button>
+      <button class="theme-option" onclick="setTheme('theme-sepia', this)" style="background:#1a1510;color:#d4c5a9;">Sepia</button>
+      <button class="theme-option" onclick="setTheme('theme-light', this)" style="background:#f5f2ed;color:#1a1a1a;">Light</button>
+    </div>
+  </div>
+</div>
+
+<!-- READING AREA -->
+<div class="reading-area" id="readingArea">
+  <div class="chapter-header">
+    <a href="novel.html" class="novel-ref">VOID PROTOCOL: The Last Administrator</a>
+    <div class="chapter-number">Chapter One</div>
+    <div class="chapter-title">System: VOID — You Are the Last Administrator</div>
+    <div class="chapter-meta">
+      <span>by NexusWriter</span>
+      <span>2,400 words</span>
+      <span>June 1, 2023</span>
+    </div>
+    <div class="chapter-divider"></div>
+  </div>
+
+  <div class="chapter-content">
+    <p>The maintenance shaft smelled like burnt circuitry and old recycled air. Zhang Wei pulled himself through the narrow tube, flashlight between his teeth, heading toward Relay Station 7-Gamma on what should have been a routine diagnostic run.</p>
+
+    <p>He had been doing this for three years. Crawl, check, patch, report. The Galactic Administration's infrastructure stretched across eleven star systems and required approximately forty-six thousand maintenance technicians at any given moment. Zhang Wei was one of them — serial number MT-99412, clearance level two, monthly performance rating: acceptable.</p>
+
+    <p>Not outstanding. Not exceptional. Acceptable.</p>
+
+    <p>He didn't mind. Acceptable kept you invisible. Invisible kept you alive.</p>
+
+    <hr>
+
+    <p>The first sign that something was wrong was the silence.</p>
+
+    <p>The relay station was supposed to hum. It always hummed — a low, steady frequency that the maintenance teams called "the heartbeat of civilization." Zhang Wei had heard it every single day for three years, the background noise of a universe held together by light-speed data packets and redundant failsafes.</p>
+
+    <p>Today, there was nothing.</p>
+
+    <p>He pulled himself out of the maintenance shaft into the main relay chamber and froze.</p>
+
+    <p>Every screen was dark. Every status light was dead. The twelve cooling towers that lined the walls had gone cold, and the air inside the station carried the sharp, metallic smell of a system that had died fast — so fast it didn't even have time to trigger an emergency shutdown.</p>
+
+    <p class="scene-break">* * *</p>
+
+    <p><span class="dialogue">"Central, this is MT-99412 at Relay Station 7-Gamma. I have a complete systems failure. Requesting emergency escalation to — "</span></p>
+
+    <p>Static. Then nothing.</p>
+
+    <p>Zhang Wei checked his comms unit. Signal strength showed full bars. He tried three more channels. The emergency frequency. The technician network. Even the public broadcast band that played government announcements on loop.</p>
+
+    <p>All of them silent as the void between stars.</p>
+
+    <p>He was still trying to process this when his retinal implant — the cheap standard-issue model that every Administration employee received on their first day — flashed a notification he had never seen before.</p>
+
+    <p class="system-msg">
+      <span>[ SYSTEM: VOID — EMERGENCY ACTIVATION ]</span>
+      <span>[ STATUS: 99.97% of all networked intelligences — offline ]</span>
+      <span>[ ADMINISTRATOR IDENTIFICATION: Zhang Wei, MT-99412 ]</span>
+      <span>[ CLEARANCE: ELEVATED — ADMINISTRATOR-PRIME ]</span>
+      <span style="color:#f59e0b;">[ WARNING: You are the last active Administrator. ]</span>
+      <span style="color:#f59e0b;">[ Protocol VOID is now active. ]</span>
+      <span>[ Awaiting your first command. ]</span>
+    </p>
+
+    <p>Zhang Wei read the message three times.</p>
+
+    <p>Then he sat down on the cold floor of the dead relay station, in the silence of a universe that had just lost its mind, and said the only thing that seemed appropriate.</p>
+
+    <p><span class="dialogue">"What."</span></p>
+
+    <hr>
+
+    <p>The system — VOID, apparently — did not respond to profanity, confusion, or the seventeen increasingly desperate questions Zhang Wei asked it over the next twenty minutes. It waited. Patient as a star. Quiet as the dead stations all around him.</p>
+
+    <p>What it did respond to was specific commands.</p>
+
+    <p>He discovered this by accident when he muttered, mostly to himself: <span class="dialogue">"Show me what's happening out there."</span></p>
+
+    <p class="system-msg">
+      <span>[ COMMAND ACCEPTED: Network Status Overview ]</span>
+      <span>[ Total registered nodes: 847,204,116 ]</span>
+      <span>[ Active nodes: 3 ]</span>
+      <span>[ Offline nodes: 847,204,113 ]</span>
+      <span>[ Cause of failure: Unknown. Investigating... ]</span>
+      <span>[ Estimated time to full network collapse: 72 hours ]</span>
+      <span style="color:#ef4444;">[ Administrator action required to prevent total systemic failure. ]</span>
+    </p>
+
+    <p>Three active nodes. In a network of eight hundred million.</p>
+
+    <p>Zhang Wei looked at the number for a long time. Then he looked at his hands — the same hands that had spent three years tightening bolts and replacing data cards in the maintenance shafts of the universe's most unremarkable infrastructure sectors.</p>
+
+    <p>Acceptable. Not outstanding. Not exceptional.</p>
+
+    <p>The last administrator in existence.</p>
+
+    <p><span class="dialogue">"Alright,"</span> he said quietly, to no one and to everything. <span class="dialogue">"Where do I start?"</span></p>
+
+    <p class="system-msg">
+      <span>[ COMMAND ACCEPTED: Initialization Sequence ]</span>
+      <span>[ Locating nearest active node... ]</span>
+      <span>[ FOUND: Node designation SIGMA-1, distance 4.2 light-hours ]</span>
+      <span>[ Recommended first action: Establish physical contact with SIGMA-1 ]</span>
+      <span>[ WARNING: Path analysis indicates hostile entities in sectors 3, 7, and 14 ]</span>
+      <span style="color:#00d4ff;">[ VOID Protocol stands ready. Administrator, the network awaits your command. ]</span>
+    </p>
+
+    <p>Zhang Wei stood up, dusted off his maintenance suit, and picked up his toolkit.</p>
+
+    <p>He had no ship, no weapons, no allies, and no idea what had killed eight hundred million AI nodes in less than a minute.</p>
+
+    <p>He had a cheap retinal implant, a mysterious system that had decided he was its administrator, and three years of knowing exactly how the universe's infrastructure was bolted together from the inside.</p>
+
+    <p>As it turned out, that was enough to start.</p>
+  </div>
+
+  <!-- CHAPTER NAV -->
+  <div class="chapter-nav">
+    <a href="#" class="nav-ch-btn prev" style="opacity:.4;pointer-events:none;">
+      <span>←</span>
+      <div>
+        <span class="label">Previous</span>
+        <span class="title">No previous chapter</span>
+      </div>
+    </a>
+    <a href="read.html" class="nav-ch-btn next">
+      <div>
+        <span class="label">Next Chapter</span>
+        <span class="title">Activation Sequence</span>
+      </div>
+      <span>→</span>
+    </a>
+  </div>
+</div>
+
+<!-- CHAPTER COMMENTS -->
+<div class="bottom-comments">
+  <div class="bottom-comments-title">Chapter Comments (284)</div>
+  <div class="mini-comment-box">
+    <textarea placeholder="Comment on this chapter..."></textarea>
+    <div class="mini-comment-box-footer">
+      <button class="btn-primary" style="padding:.35rem 1rem;font-size:.75rem;background:var(--accent);border:none;color:#04050f;font-family:'Orbitron',monospace;cursor:pointer;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">Post</button>
+    </div>
+  </div>
+  <div>
+    <div class="mini-comment"><div class="mini-avatar">VK</div><div class="mini-comment-body"><div class="user">VoidKnight_99</div><div class="text">The system message formatting is chef's kiss. "Acceptable. Not outstanding." — and then the universe decides he's the last administrator? This premise is 10/10.</div><div class="date">2 yr ago</div></div></div>
+    <div class="mini-comment"><div class="mini-avatar" style="background:linear-gradient(135deg,#051a10,#0a3d20)">GM</div><div class="mini-comment-body"><div class="user">GalacticMind</div><div class="text">I came back to reread chapter 1 after 846 chapters and the foreshadowing is INSANE. "as it turned out, that was enough to start." — knowing how chapter 846 ends... I'm not okay.</div><div class="date">3 mo ago</div></div></div>
+    <div class="mini-comment"><div class="mini-avatar" style="background:linear-gradient(135deg,#1a0505,#3d0a0a)">NR</div><div class="mini-comment-body"><div class="user">NewReader_2025</div><div class="text">Just found this novel. First chapter and I'm already hooked. Binge reading starts now.</div><div class="date">1 wk ago</div></div></div>
+  </div>
+</div>
+
+<!-- FLOATING TOOLBAR -->
+<div class="float-toolbar">
+  <button class="float-btn" onclick="toggleLike(this)">♡ LIKE <span id="likeCount">1.2K</span></button>
+  <button class="float-btn" onclick="document.querySelector('.bottom-comments').scrollIntoView({behavior:'smooth'})">💬 284</button>
+  <button class="float-btn" onclick="addBookmark()">🔖 BOOKMARK</button>
+  <button class="float-btn" onclick="window.location.href='novel.html'">≡ CHAPTERS</button>
+</div>
+
+<script>
+let fontSize = 18;
+let lineH = 1.9;
+let readWidth = 680;
+let liked = false;
+
+// PROGRESS
+function updateProgress() {
+  const total = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = total > 0 ? (window.scrollY / total) * 100 : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+// TOPBAR HIDE ON SCROLL
+let lastScroll = 0;
+window.addEventListener('scroll', () => {
+  updateProgress();
+  const cur = window.scrollY;
+  const bar = document.getElementById('topbar');
+  if (cur > lastScroll && cur > 100) bar.classList.add('hidden');
+  else bar.classList.remove('hidden');
+  lastScroll = cur;
+});
+
+// SETTINGS
+function toggleSettings() {
+  const p = document.getElementById('settingsPanel');
+  const b = document.getElementById('settingsBtn');
+  p.classList.toggle('open');
+  b.classList.toggle('active');
+}
+
+function setFont(font, el) {
+  document.documentElement.style.setProperty('--read-font', `'${font}', ${font === 'Cairo' ? 'sans-serif' : font === 'Rajdhani' ? 'sans-serif' : 'serif'}`);
+  document.querySelectorAll('.font-option').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function changeSize(delta) {
+  fontSize = Math.max(14, Math.min(26, fontSize + delta));
+  document.documentElement.style.setProperty('--read-size', fontSize + 'px');
+  document.getElementById('sizeDisplay').textContent = fontSize + 'px';
+}
+
+function setLineHeight(v) {
+  lineH = (v / 10).toFixed(1);
+  document.documentElement.style.setProperty('--read-line', lineH);
+  document.getElementById('lineVal').textContent = lineH;
+}
+
+function setWidth(v) {
+  readWidth = v;
+  document.documentElement.style.setProperty('--read-width', v + 'px');
+  document.getElementById('widthVal').textContent = v;
+}
+
+function setTheme(cls, el) {
+  document.body.className = cls;
+  document.querySelectorAll('.theme-option').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+
+function toggleLike(btn) {
+  liked = !liked;
+  btn.classList.toggle('liked', liked);
+  btn.innerHTML = (liked ? '♥' : '♡') + ' LIKE <span id="likeCount">' + (liked ? '1.2K+1' : '1.2K') + '</span>';
+}
+
+function addBookmark() {
+  const btn = event.target;
+  btn.textContent = '🔖 SAVED!';
+  btn.style.color = 'var(--accent)';
+  setTimeout(() => { btn.textContent = '🔖 BOOKMARK'; btn.style.color = ''; }, 2000);
+}
+
+// KEYBOARD
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') window.location.href = 'read.html';
+  if (e.key === 'Escape') {
+    document.getElementById('settingsPanel').classList.remove('open');
+    document.getElementById('settingsBtn').classList.remove('active');
+  }
+});
+
+// SAVE SETTINGS
+function loadSettings() {
+  const s = localStorage.getItem('sn_settings');
+  if (s) {
+    const cfg = JSON.parse(s);
+    if (cfg.fontSize) { fontSize = cfg.fontSize; document.documentElement.style.setProperty('--read-size', fontSize + 'px'); document.getElementById('sizeDisplay').textContent = fontSize + 'px'; }
+    if (cfg.theme) { document.body.className = cfg.theme; }
+  }
+}
+
+window.addEventListener('beforeunload', () => {
+  localStorage.setItem('sn_settings', JSON.stringify({ fontSize, theme: document.body.className }));
+});
+
+loadSettings();
+</script>
+</body>
+</html>

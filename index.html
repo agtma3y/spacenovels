@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space Novels — Read Beyond the Stars</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #04050f;
+  --bg2: #070818;
+  --bg3: #0b0d1e;
+  --card: #0d0f22;
+  --card2: #111428;
+  --border: #1a1d3a;
+  --border2: #242850;
+  --accent: #00d4ff;
+  --accent2: #0099cc;
+  --accent3: #7c3aed;
+  --accent4: #a855f7;
+  --gold: #f59e0b;
+  --green: #10b981;
+  --red: #ef4444;
+  --orange: #f97316;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #475569;
+  --glow: 0 0 20px rgba(0,212,255,0.3);
+  --glow2: 0 0 40px rgba(0,212,255,0.15);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ── STARS CANVAS ── */
+#stars-canvas {
+  position: fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── SCANLINE OVERLAY ── */
+body::after {
+  content:'';
+  position: fixed;
+  inset:0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ── NAVBAR ── */
+nav {
+  position: fixed;
+  top:0; left:0; right:0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  height: 64px;
+  background: rgba(4,5,15,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-logo {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.2rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  text-decoration: none;
+  text-shadow: var(--glow);
+}
+
+.nav-logo span { color: var(--text2); font-weight: 400; }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  list-style: none;
+}
+
+.nav-links a {
+  color: var(--text2);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--accent); }
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.btn-ghost {
+  padding: 0.4rem 1.2rem;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text2);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: var(--glow);
+}
+
+.btn-primary {
+  padding: 0.4rem 1.4rem;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: var(--bg);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-primary:hover {
+  background: var(--accent2);
+  box-shadow: var(--glow);
+}
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 0 4rem;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  inset:0;
+  background: radial-gradient(ellipse 60% 60% at 70% 50%, rgba(124,58,237,0.12) 0%, transparent 70%),
+              radial-gradient(ellipse 40% 40% at 80% 20%, rgba(0,212,255,0.08) 0%, transparent 60%),
+              radial-gradient(ellipse 30% 50% at 10% 80%, rgba(0,212,255,0.05) 0%, transparent 60%);
+}
+
+.hero-grid {
+  position: absolute;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 700px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 1rem;
+  border: 1px solid rgba(0,212,255,0.3);
+  background: rgba(0,212,255,0.05);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  animation: fadeInDown 0.6s ease both;
+}
+
+.hero-badge::before {
+  content:'';
+  width:6px; height:6px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:0.5; transform:scale(1.5); }
+}
+
+.hero h1 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  margin-bottom: 1.5rem;
+  animation: fadeInUp 0.7s ease 0.1s both;
+}
+
+.hero h1 .line1 { display: block; color: var(--text); }
+.hero h1 .line2 {
+  display: block;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(0,212,255,0.5);
+}
+.hero h1 .line3 {
+  display: block;
+  background: linear-gradient(135deg, var(--accent), var(--accent4));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+  font-size: 1.1rem;
+  color: var(--text2);
+  line-height: 1.7;
+  margin-bottom: 2.5rem;
+  max-width: 500px;
+  animation: fadeInUp 0.7s ease 0.2s both;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  animation: fadeInUp 0.7s ease 0.3s both;
+}
+
+.btn-lg {
+  padding: 0.8rem 2rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 3rem;
+  margin-top: 4rem;
+  animation: fadeInUp 0.7s ease 0.4s both;
+}
+
+.stat-item { text-align: left; }
+
+.stat-num {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-shadow: var(--glow);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 0.3rem;
+}
+
+.hero-visual {
+  position: absolute;
+  right: 4rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 420px;
+  height: 420px;
+  z-index: 1;
+}
+
+.orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid;
+  top:50%; left:50%;
+  transform: translate(-50%,-50%);
+  animation: spin linear infinite;
+}
+
+.orbit-1 {
+  width: 200px; height: 200px;
+  border-color: rgba(0,212,255,0.2);
+  animation-duration: 12s;
+}
+.orbit-2 {
+  width: 300px; height: 300px;
+  border-color: rgba(124,58,237,0.15);
+  animation-duration: 20s;
+  animation-direction: reverse;
+}
+.orbit-3 {
+  width: 400px; height: 400px;
+  border-color: rgba(0,212,255,0.08);
+  animation-duration: 35s;
+}
+
+@keyframes spin { from{transform:translate(-50%,-50%) rotate(0deg)} to{transform:translate(-50%,-50%) rotate(360deg)} }
+
+.orbit-dot {
+  position: absolute;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: var(--glow);
+  top: -4px; left: 50%;
+  transform: translateX(-50%);
+}
+
+.orbit-dot2 {
+  background: var(--accent4);
+  box-shadow: 0 0 15px rgba(168,85,247,0.6);
+}
+
+.center-sphere {
+  position: absolute;
+  top:50%; left:50%;
+  transform: translate(-50%,-50%);
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(0,212,255,0.4), rgba(0,100,200,0.2), rgba(10,5,40,0.8));
+  border: 1px solid rgba(0,212,255,0.4);
+  box-shadow: 0 0 40px rgba(0,212,255,0.3), inset 0 0 40px rgba(0,212,255,0.1);
+  animation: breathe 4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,100% { box-shadow: 0 0 40px rgba(0,212,255,0.3), inset 0 0 40px rgba(0,212,255,0.1); }
+  50% { box-shadow: 0 0 80px rgba(0,212,255,0.5), inset 0 0 60px rgba(0,212,255,0.2); }
+}
+
+@keyframes fadeInDown {
+  from { opacity:0; transform:translateY(-20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes fadeInUp {
+  from { opacity:0; transform:translateY(20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* ── SECTION COMMONS ── */
+section { position: relative; z-index: 1; }
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.section-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.section-title::before {
+  content:'';
+  display: block;
+  width: 4px;
+  height: 20px;
+  background: var(--accent);
+  box-shadow: var(--glow);
+}
+
+.section-link {
+  font-size: 0.8rem;
+  color: var(--accent);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+.section-link:hover { opacity: 0.7; }
+
+/* ── TICKER ── */
+.ticker-wrap {
+  background: rgba(0,212,255,0.05);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 0.6rem 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+.ticker-inner {
+  display: flex;
+  gap: 4rem;
+  animation: ticker 30s linear infinite;
+  white-space: nowrap;
+}
+
+.ticker-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.78rem;
+  color: var(--text2);
+  letter-spacing: 0.05em;
+}
+
+.ticker-item .tag {
+  color: var(--accent);
+  font-weight: 700;
+  font-family: 'Orbitron', monospace;
+  font-size: 0.65rem;
+}
+
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ── FEATURED NOVELS ── */
+.featured-section {
+  padding: 5rem 4rem;
+}
+
+.novels-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 1.5rem;
+}
+
+.novel-card {
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--card);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+  display: block;
+}
+
+.novel-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 30px rgba(0,212,255,0.1);
+}
+
+.novel-card.featured {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.novel-cover {
+  width: 100%;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  display: block;
+  filter: brightness(0.85);
+  transition: filter 0.3s, transform 0.3s;
+}
+
+.novel-card.featured .novel-cover { aspect-ratio: 16/10; }
+.novel-card:hover .novel-cover { filter: brightness(1); transform: scale(1.03); }
+
+.novel-cover-placeholder {
+  width: 100%;
+  aspect-ratio: 2/3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  font-family: 'Orbitron', monospace;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  transition: transform 0.3s;
+}
+
+.novel-card.featured .novel-cover-placeholder { aspect-ratio: 16/10; font-size: 5rem; }
+.novel-card:hover .novel-cover-placeholder { transform: scale(1.03); }
+
+.novel-info {
+  padding: 1rem 1.2rem 1.2rem;
+  position: relative;
+}
+
+.novel-card.featured .novel-info { padding: 1.5rem 2rem; }
+
+.novel-genres {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.6rem;
+}
+
+.genre-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid;
+}
+
+.genre-sci-fi { color: var(--accent); border-color: rgba(0,212,255,0.3); background: rgba(0,212,255,0.06); }
+.genre-action { color: var(--orange); border-color: rgba(249,115,22,0.3); background: rgba(249,115,22,0.06); }
+.genre-fantasy { color: var(--accent4); border-color: rgba(168,85,247,0.3); background: rgba(168,85,247,0.06); }
+.genre-thriller { color: var(--red); border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.06); }
+.genre-system { color: var(--green); border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.06); }
+.genre-reborn { color: var(--gold); border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.06); }
+
+.novel-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.3rem;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+.novel-card.featured .novel-title { font-size: 1.3rem; }
+
+.novel-author {
+  font-size: 0.78rem;
+  color: var(--text3);
+  margin-bottom: 0.8rem;
+}
+
+.novel-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  color: var(--text3);
+}
+
+.meta-item svg { width:12px; height:12px; flex-shrink:0; }
+
+.novel-status {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.5rem;
+}
+
+.status-ongoing { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+.status-completed { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.3); }
+.status-hiatus { background: rgba(245,158,11,0.1); color: var(--gold); border: 1px solid rgba(245,158,11,0.3); }
+
+.novel-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.featured-badge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  color: var(--bg);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.8rem;
+}
+
+/* ── RANKING ── */
+.ranking-section {
+  padding: 0 4rem 5rem;
+}
+
+.ranking-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.ranking-panel {
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 1.5rem;
+}
+
+.panel-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 1.2rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.panel-title .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink:0;
+}
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  text-decoration: none;
+  transition: background 0.2s;
+  cursor: pointer;
+}
+
+.rank-item:last-child { border-bottom: none; }
+.rank-item:hover .rank-title { color: var(--accent); }
+
+.rank-num {
+  font-family: 'Orbitron', monospace;
+  font-size: 1rem;
+  font-weight: 900;
+  width: 28px;
+  text-align: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.rank-1 { color: var(--gold); }
+.rank-2 { color: var(--text2); }
+.rank-3 { color: #cd7f32; }
+.rank-other { color: var(--text3); font-size: 0.8rem; }
+
+.rank-cover {
+  width: 36px; height: 50px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  font-family: 'Orbitron', monospace;
+  font-weight: 900;
+  overflow: hidden;
+}
+
+.rank-info { flex: 1; min-width: 0; }
+
+.rank-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.2s;
+  margin-bottom: 0.2rem;
+}
+
+.rank-sub {
+  font-size: 0.7rem;
+  color: var(--text3);
+}
+
+.rank-score {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* ── LATEST UPDATES ── */
+.updates-section {
+  padding: 0 4rem 5rem;
+}
+
+.updates-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--border);
+}
+
+.update-item {
+  display: grid;
+  grid-template-columns: 60px 1fr auto;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 0.8rem 1.2rem;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  cursor: pointer;
+  transition: background 0.2s;
+  text-decoration: none;
+}
+
+.update-item:last-child { border-bottom: none; }
+.update-item:hover { background: rgba(0,212,255,0.03); }
+
+.update-cover {
+  width: 44px; height: 60px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Orbitron', monospace;
+  font-size: 0.55rem;
+  font-weight: 900;
+  overflow: hidden;
+  flex-shrink:0;
+}
+
+.update-info .update-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 0.2rem;
+}
+
+.update-info .update-chapter {
+  font-size: 0.75rem;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+
+.update-info .update-author {
+  font-size: 0.72rem;
+  color: var(--text3);
+}
+
+.update-time {
+  font-size: 0.7rem;
+  color: var(--text3);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.new-badge {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 0.1rem 0.4rem;
+  margin-top: 0.3rem;
+}
+
+/* ── GENRES GRID ── */
+.genres-section {
+  padding: 0 4rem 5rem;
+}
+
+.genres-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1rem;
+}
+
+.genre-card {
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 1.5rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.genre-card::before {
+  content:'';
+  position: absolute;
+  bottom:0; left:0; right:0;
+  height: 2px;
+  background: var(--gcolor, var(--accent));
+  transform: scaleX(0);
+  transition: transform 0.3s;
+  transform-origin: center;
+}
+
+.genre-card:hover::before { transform: scaleX(1); }
+.genre-card:hover { border-color: var(--gcolor, var(--accent)); transform: translateY(-3px); }
+
+.genre-icon { font-size: 2rem; margin-bottom: 0.6rem; display: block; }
+
+.genre-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 0.3rem;
+  transition: color 0.2s;
+}
+
+.genre-card:hover .genre-name { color: var(--text); }
+
+.genre-count {
+  font-size: 0.68rem;
+  color: var(--text3);
+  font-family: 'Orbitron', monospace;
+}
+
+/* ── CTA BANNER ── */
+.cta-section {
+  padding: 0 4rem 6rem;
+}
+
+.cta-banner {
+  position: relative;
+  border: 1px solid var(--border2);
+  background: var(--card2);
+  padding: 4rem;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.cta-bg {
+  position: absolute;
+  inset:0;
+  background: radial-gradient(ellipse 50% 100% at 0% 50%, rgba(0,212,255,0.06) 0%, transparent 70%),
+              radial-gradient(ellipse 30% 100% at 100% 50%, rgba(124,58,237,0.06) 0%, transparent 70%);
+}
+
+.cta-lines {
+  position: absolute;
+  inset:0;
+  background-image: linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.cta-content { position: relative; z-index:1; }
+
+.cta-content h2 {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.8rem;
+  font-weight: 900;
+  margin-bottom: 0.8rem;
+  color: var(--text);
+}
+
+.cta-content h2 span {
+  color: transparent;
+  background: linear-gradient(135deg, var(--accent), var(--accent4));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cta-content p {
+  color: var(--text2);
+  font-size: 1rem;
+  max-width: 400px;
+  line-height: 1.6;
+}
+
+.cta-actions { position: relative; z-index:1; display: flex; gap: 1rem; flex-wrap:wrap; }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 3rem 4rem 2rem;
+  background: var(--bg2);
+  position: relative;
+  z-index: 1;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 3rem;
+  margin-bottom: 3rem;
+}
+
+.footer-brand .logo {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: var(--accent);
+  text-shadow: var(--glow);
+  margin-bottom: 1rem;
+}
+
+.footer-brand p {
+  font-size: 0.85rem;
+  color: var(--text3);
+  line-height: 1.7;
+  max-width: 260px;
+}
+
+.footer-col h4 {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 1rem;
+}
+
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 0.6rem; }
+.footer-col ul li a {
+  font-size: 0.85rem;
+  color: var(--text3);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-col ul li a:hover { color: var(--accent); }
+
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+
+.footer-bottom p {
+  font-size: 0.78rem;
+  color: var(--text3);
+}
+
+.lang-switch {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.lang-btn {
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text3);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.lang-btn.active, .lang-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border2); }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* ── SEARCH BAR ── */
+.search-section {
+  padding: 2rem 4rem;
+  position: relative;
+  z-index: 1;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border2);
+  background: var(--card);
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.search-bar:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--glow2);
+}
+
+.search-bar input {
+  flex: 1;
+  padding: 0.9rem 1.5rem;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1rem;
+  outline: none;
+}
+
+.search-bar input::placeholder { color: var(--text3); }
+
+.search-filters {
+  display: flex;
+  gap: 0;
+  border-left: 1px solid var(--border2);
+}
+
+.filter-select {
+  padding: 0.9rem 1rem;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--border2);
+  color: var(--text2);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.82rem;
+  outline: none;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 1.5rem;
+}
+
+.filter-select option { background: var(--bg3); color: var(--text); }
+
+.search-btn {
+  padding: 0.9rem 2rem;
+  background: var(--accent);
+  border: none;
+  color: var(--bg);
+  font-family: 'Orbitron', monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.search-btn:hover { background: var(--accent2); }
+
+/* ── MOBILE MENU ── */
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 4px;
+}
+.menu-toggle span {
+  display: block; width: 22px; height: 2px;
+  background: var(--text2); transition: all 0.3s;
+}
+
+@media (max-width: 900px) {
+  .nav-links, .nav-actions { display: none; }
+  .menu-toggle { display: flex; }
+  .hero { padding: 8rem 1.5rem 4rem; flex-direction: column; }
+  .hero-visual { display: none; }
+  .hero-stats { gap: 2rem; flex-wrap: wrap; }
+  .featured-section, .ranking-section, .updates-section, .genres-section, .cta-section { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .novels-hero-grid { grid-template-columns: 1fr 1fr; }
+  .novel-card.featured { grid-column: span 2; }
+  .ranking-grid { grid-template-columns: 1fr; }
+  .genres-grid { grid-template-columns: repeat(3, 1fr); }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .cta-banner { flex-direction: column; padding: 2rem; }
+  .search-section { padding: 1.5rem; }
+  .search-filters { display: none; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="index.html" class="nav-logo">SPACE<span>NOVELS</span></a>
+  <ul class="nav-links">
+    <li><a href="browse.html">Browse</a></li>
+    <li><a href="rankings.html">Rankings</a></li>
+    <li><a href="genres.html">Genres</a></li>
+    <li><a href="news.html">News</a></li>
+    <li><a href="write.html">Write</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="auth.html" class="btn-ghost">Sign In</a>
+    <a href="auth.html#register" class="btn-primary">Join Free</a>
+  </div>
+  <div class="menu-toggle"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">TRANSMISSION ACTIVE · SECTOR 7</div>
+    <h1>
+      <span class="line1">STORIES FROM</span>
+      <span class="line2">BEYOND THE</span>
+      <span class="line3">HORIZON</span>
+    </h1>
+    <p>Discover thousands of web novels across science fiction, fantasy, thriller, and more. Read, write, and explore worlds that don't exist — yet.</p>
+    <div class="hero-actions">
+      <a href="browse.html" class="btn-primary btn-lg">Explore Novels</a>
+      <a href="auth.html#register" class="btn-ghost btn-lg">Start Writing</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">12K+</div>
+        <div class="stat-label">Novels</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">84K+</div>
+        <div class="stat-label">Readers</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">3.2M+</div>
+        <div class="stat-label">Chapters Read</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="orbit-ring orbit-1"><div class="orbit-dot"></div></div>
+    <div class="orbit-ring orbit-2"><div class="orbit-dot orbit-dot2"></div></div>
+    <div class="orbit-ring orbit-3"><div class="orbit-dot" style="background:rgba(168,85,247,0.8)"></div></div>
+    <div class="center-sphere"></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-inner" id="ticker">
+    <div class="ticker-item"><span class="tag">NEW</span> Emperor's Algorithm — Ch. 47 uploaded</div>
+    <div class="ticker-item"><span class="tag">HOT</span> Void Protocol — 2.1M reads this week</div>
+    <div class="ticker-item"><span class="tag">RANK#1</span> Iron Ascension tops the weekly chart</div>
+    <div class="ticker-item"><span class="tag">COMPLETED</span> The Last Signal — 312 chapters</div>
+    <div class="ticker-item"><span class="tag">NEW</span> Nebula Throne — just published</div>
+    <div class="ticker-item"><span class="tag">EVENT</span> Monthly Writing Contest — submissions open</div>
+    <div class="ticker-item"><span class="tag">UPDATE</span> Dark Matter Protocol — Ch. 88 out now</div>
+    <div class="ticker-item"><span class="tag">HOT</span> System Override — trending globally</div>
+    <!-- duplicated for seamless loop -->
+    <div class="ticker-item"><span class="tag">NEW</span> Emperor's Algorithm — Ch. 47 uploaded</div>
+    <div class="ticker-item"><span class="tag">HOT</span> Void Protocol — 2.1M reads this week</div>
+    <div class="ticker-item"><span class="tag">RANK#1</span> Iron Ascension tops the weekly chart</div>
+    <div class="ticker-item"><span class="tag">COMPLETED</span> The Last Signal — 312 chapters</div>
+    <div class="ticker-item"><span class="tag">NEW</span> Nebula Throne — just published</div>
+    <div class="ticker-item"><span class="tag">EVENT</span> Monthly Writing Contest — submissions open</div>
+    <div class="ticker-item"><span class="tag">UPDATE</span> Dark Matter Protocol — Ch. 88 out now</div>
+    <div class="ticker-item"><span class="tag">HOT</span> System Override — trending globally</div>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<section class="search-section">
+  <div class="search-bar">
+    <input type="text" placeholder="Search novels, authors, genres...">
+    <div class="search-filters">
+      <select class="filter-select">
+        <option>All Genres</option>
+        <option>Sci-Fi</option>
+        <option>Fantasy</option>
+        <option>Action</option>
+        <option>Thriller</option>
+        <option>Mystery</option>
+        <option>System/LitRPG</option>
+        <option>Reborn/Isekai</option>
+        <option>Horror</option>
+        <option>Historical</option>
+      </select>
+      <select class="filter-select">
+        <option>Status: All</option>
+        <option>Ongoing</option>
+        <option>Completed</option>
+        <option>Hiatus</option>
+      </select>
+      <select class="filter-select">
+        <option>Language: All</option>
+        <option>English</option>
+        <option>Arabic</option>
+      </select>
+      <select class="filter-select">
+        <option>Sort: Popular</option>
+        <option>Latest Update</option>
+        <option>Top Rated</option>
+        <option>Most Read</option>
+        <option>New Arrival</option>
+      </select>
+    </div>
+    <button class="search-btn">Search</button>
+  </div>
+</section>
+
+<!-- FEATURED NOVELS -->
+<section class="featured-section">
+  <div class="section-header">
+    <div class="section-title">Featured Novels</div>
+    <a href="browse.html" class="section-link">View All →</a>
+  </div>
+  <div class="novels-hero-grid">
+
+    <!-- FEATURED CARD -->
+    <a href="novel.html" class="novel-card featured">
+      <div class="featured-badge">⚡ EDITOR'S PICK</div>
+      <div class="novel-cover-placeholder" style="background: linear-gradient(135deg, #0a0520 0%, #1a0a40 40%, #0d1a40 70%, #05101a 100%); color: rgba(0,212,255,0.2);">VOID</div>
+      <div class="novel-info">
+        <div class="novel-genres">
+          <span class="genre-tag genre-sci-fi">Sci-Fi</span>
+          <span class="genre-tag genre-system">System</span>
+          <span class="genre-tag genre-action">Action</span>
+        </div>
+        <div class="novel-title">VOID PROTOCOL: The Last Administrator</div>
+        <div class="novel-author">by NexusWriter · 847 chapters</div>
+        <div class="novel-meta">
+          <div class="novel-rating">★ 4.9</div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+            4.2M reads
+          </div>
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+            18.4K
+          </div>
+          <span class="novel-status status-ongoing">Ongoing</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- CARD 2 -->
+    <a href="novel.html" class="novel-card">
+      <div class="novel-cover-placeholder" style="background: linear-gradient(135deg, #1a0505 0%, #3d0a0a 50%, #200505 100%); color: rgba(239,68,68,0.2);">IRON</div>
+      <div class="novel-info">
+        <div class="novel-genres">
+          <span class="genre-tag genre-action">Action</span>
+          <span class="genre-tag genre-reborn">Reborn</span>
+        </div>
+        <div class="novel-title">Iron Ascension</div>
+        <div class="novel-author">by SteelPen · 412 chapters</div>
+        <div class="novel-meta">
+          <div class="novel-rating">★ 4.8</div>
+          <div class="meta-item">👁 2.1M</div>
+          <span class="novel-status status-ongoing">Ongoing</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- CARD 3 -->
+    <a href="novel.html" class="novel-card">
+      <div class="novel-cover-placeholder" style="background: linear-gradient(135deg, #050d1a 0%, #0a1f3d 50%, #051a20 100%); color: rgba(0,212,255,0.15);">NOVA</div>
+      <div class="novel-info">
+        <div class="novel-genres">
+          <span class="genre-tag genre-sci-fi">Sci-Fi</span>
+          <span class="genre-tag genre-thriller">Thriller</span>
+        </div>
+        <div class="novel-title">NOVA Signal</div>
+        <div class="novel-author">by StarForge · 156 chapters</div>
+        <div class="novel-meta">
+          <div class="novel-rating">★ 4.7</div>
+          <div class="meta-item">👁 890K</div>
+          <span class="novel-status status-completed">Completed</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- CARD 4 -->
+    <a href="novel.html" class="novel-card">
+      <div class="novel-cover-placeholder" style="background: linear-gradient(135deg, #0d0520 0%, #1a0a3d 50%, #0a0d20 100%); color: rgba(168,85,247,0.2);">DARK</div>
+      <div class="novel-info">
+        <div class="novel-genres">
+          <span class="genre-tag genre-fantasy">Fantasy</span>
+          <span class="genre-tag genre-system">LitRPG</span>
+        </div>
+        <div class="novel-title">Dark Matter Protocol</div>
+        <div class="novel-author">by VoidScribe · 289 chapters</div>
+        <div class="novel-meta">
+          <div class="novel-rating">★ 4.6</div>
+          <div class="meta-item">👁 1.4M</div>
+          <span class="novel-status status-ongoing">Ongoing</span>
+        </div>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<!-- RANKINGS -->
+<section class="ranking-section">
+  <div class="section-header">
+    <div class="section-title">Live Rankings</div>
+    <a href="rankings.html" class="section-link">Full Rankings →</a>
+  </div>
+  <div class="ranking-grid">
+
+    <!-- WEEKLY -->
+    <div class="ranking-panel">
+      <div class="panel-title"><div class="dot" style="background:var(--gold)"></div>Weekly Hot</div>
+      <div class="rank-item"><div class="rank-num rank-1">1</div><div class="rank-cover" style="background:linear-gradient(135deg,#0a0520,#1a0a40)"><span style="color:rgba(0,212,255,0.4)">VP</span></div><div class="rank-info"><div class="rank-title">Void Protocol</div><div class="rank-sub">Sci-Fi · System</div></div><div class="rank-score">9.8</div></div>
+      <div class="rank-item"><div class="rank-num rank-2">2</div><div class="rank-cover" style="background:linear-gradient(135deg,#1a0505,#3d0a0a)"><span style="color:rgba(239,68,68,0.4)">IA</span></div><div class="rank-info"><div class="rank-title">Iron Ascension</div><div class="rank-sub">Action · Reborn</div></div><div class="rank-score">9.4</div></div>
+      <div class="rank-item"><div class="rank-num rank-3">3</div><div class="rank-cover" style="background:linear-gradient(135deg,#050d1a,#0a1f3d)"><span style="color:rgba(0,212,255,0.3)">NS</span></div><div class="rank-info"><div class="rank-title">NOVA Signal</div><div class="rank-sub">Sci-Fi · Thriller</div></div><div class="rank-score">9.1</div></div>
+      <div class="rank-item"><div class="rank-num rank-other">4</div><div class="rank-cover" style="background:linear-gradient(135deg,#0d0520,#1a0a3d)"><span style="color:rgba(168,85,247,0.3)">DM</span></div><div class="rank-info"><div class="rank-title">Dark Matter Protocol</div><div class="rank-sub">Fantasy · LitRPG</div></div><div class="rank-score">8.7</div></div>
+      <div class="rank-item"><div class="rank-num rank-other">5</div><div class="rank-cover" style="background:linear-gradient(135deg,#051a0a,#0a3d1a)"><span style="color:rgba(16,185,129,0.3)">EA</span></div><div class="rank-info"><div class="rank-title">Emperor's Algorithm</div><div class="rank-sub">Reborn · System</div></div><div class="rank-score">8.5</div></div>
+    </div>
+
+    <!-- MOST READ -->
+    <div class="ranking-panel">
+      <div class="panel-title"><div class="dot" style="background:var(--accent)"></div>Most Read</div>
+      <div class="rank-item"><div class="rank-num rank-1">1</div><div class="rank-cover" style="background:linear-gradient(135deg,#1a0505,#3d0a0a)"><span style="color:rgba(239,68,68,0.4)">IA</span></div><div class="rank-info"><div class="rank-title">Iron Ascension</div><div class="rank-sub">2.1M reads</div></div><div class="rank-score" style="color:var(--text2)">2.1M</div></div>
+      <div class="rank-item"><div class="rank-num rank-2">2</div><div class="rank-cover" style="background:linear-gradient(135deg,#0a0520,#1a0a40)"><span style="color:rgba(0,212,255,0.4)">VP</span></div><div class="rank-info"><div class="rank-title">Void Protocol</div><div class="rank-sub">4.2M reads</div></div><div class="rank-score" style="color:var(--text2)">4.2M</div></div>
+      <div class="rank-item"><div class="rank-num rank-3">3</div><div class="rank-cover" style="background:linear-gradient(135deg,#0d0520,#1a0a3d)"><span style="color:rgba(168,85,247,0.3)">DM</span></div><div class="rank-info"><div class="rank-title">Dark Matter Protocol</div><div class="rank-sub">1.4M reads</div></div><div class="rank-score" style="color:var(--text2)">1.4M</div></div>
+      <div class="rank-item"><div class="rank-num rank-other">4</div><div class="rank-cover" style="background:linear-gradient(135deg,#1a1505,#3d2a0a)"><span style="color:rgba(245,158,11,0.3)">NT</span></div><div class="rank-info"><div class="rank-title">Nebula Throne</div><div class="rank-sub">980K reads</div></div><div class="rank-score" style="color:var(--text2)">980K</div></div>
+      <div class="rank-item"><div class="rank-num rank-other">5</div><div class="rank-cover" style="background:linear-gradient(135deg,#050d1a,#0a1f3d)"><span style="color:rgba(0,212,255,0.3)">NS</span></div><div class="rank-info"><div class="rank-title">NOVA Signal</div><div class="rank-sub">890K reads</div></div><div class="rank-score" style="color:var(--text2)">890K</div></div>
+    </div>
+
+    <!-- TOP RATED -->
+    <div class="ranking-panel">
+      <div class="panel-title"><div class="dot" style="background:var(--accent4)"></div>Top Rated</div>
+      <div class="rank-item"><div class="rank-num rank-1">1</div><div class="rank-cover" style="background:linear-gradient(135deg,#0a0520,#1a0a40)"><span style="color:rgba(0,212,255,0.4)">VP</span></div><div class="rank-info"><div class="rank-title">Void Protocol</div><div class="rank-sub">★ 4.9 / 5.0</div></div><div class="rank-score" style="color:var(--gold)">4.9★</div></div>
+      <div class="rank-item"><div class="rank-num rank-2">2</div><div class="rank-cover" style="background:linear-gradient(135deg,#1a0505,#3d0a0a)"><span style="color:rgba(239,68,68,0.4)">IA</span></div><div class="rank-info"><div class="rank-title">Iron Ascension</div><div class="rank-sub">★ 4.8 / 5.0</div></div><div class="rank-score" style="color:var(--gold)">4.8★</div></div>
+      <div class="rank-item"><div class="rank-num rank-3">3</div><div class="rank-cover" style="background:linear-gradient(135deg,#050d1a,#0a1f3d)"><span style="color:rgba(0,212,255,0.3)">NS</span></div><div class="rank-info"><div class="rank-title">NOVA Signal</div><div class="rank-sub">★ 4.7 / 5.0</div></div><div class="rank-score" style="color:var(--gold)">4.7★</div></div>
+      <div class="rank-item"><div class="rank-num rank-other">4</div><div class="rank-cover" style="background:linear-gradient(135deg,#0d0520,#1a0a3d)"><span style="color:rgba(168,85,247,0.3)">DM</span></div><div class="rank-info"><div class="rank-title">Dark Matter Protocol</div><div class="rank-sub">★ 4.6 / 5.0</div></div><div class="rank-score" style="color:var(--gold)">4.6★</div></div>
+      <div class="rank-item"><div class="rank-num rank-other">5</div><div class="rank-cover" style="background:linear-gradient(135deg,#051a0a,#0a3d1a)"><span style="color:rgba(16,185,129,0.3)">EA</span></div><div class="rank-info"><div class="rank-title">Emperor's Algorithm</div><div class="rank-sub">★ 4.5 / 5.0</div></div><div class="rank-score" style="color:var(--gold)">4.5★</div></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- LATEST UPDATES -->
+<section class="updates-section">
+  <div class="section-header">
+    <div class="section-title">Latest Updates</div>
+    <a href="browse.html?sort=latest" class="section-link">All Updates →</a>
+  </div>
+  <div class="updates-list">
+    <a href="read.html" class="update-item"><div class="update-cover" style="background:linear-gradient(135deg,#0a0520,#1a0a40);color:rgba(0,212,255,0.3)">VP</div><div class="update-info"><div class="update-title">Void Protocol: The Last Administrator</div><div class="update-chapter">Chapter 847 — The Final Sequence</div><div class="update-author">NexusWriter</div></div><div class="update-time"><div>2 min ago</div><div class="new-badge">NEW</div></div></a>
+    <a href="read.html" class="update-item"><div class="update-cover" style="background:linear-gradient(135deg,#051a0a,#0a3d1a);color:rgba(16,185,129,0.3)">EA</div><div class="update-info"><div class="update-title">Emperor's Algorithm</div><div class="update-chapter">Chapter 47 — System Override</div><div class="update-author">CodeMaster</div></div><div class="update-time"><div>18 min ago</div><div class="new-badge">NEW</div></div></a>
+    <a href="read.html" class="update-item"><div class="update-cover" style="background:linear-gradient(135deg,#1a0505,#3d0a0a);color:rgba(239,68,68,0.3)">IA</div><div class="update-info"><div class="update-title">Iron Ascension</div><div class="update-chapter">Chapter 412 — Blood and Circuits</div><div class="update-author">SteelPen</div></div><div class="update-time">1 hr ago</div></a>
+    <a href="read.html" class="update-item"><div class="update-cover" style="background:linear-gradient(135deg,#0d0520,#1a0a3d);color:rgba(168,85,247,0.3)">DM</div><div class="update-info"><div class="update-title">Dark Matter Protocol</div><div class="update-chapter">Chapter 289 — The Void Stares Back</div><div class="update-author">VoidScribe</div></div><div class="update-time">3 hr ago</div></a>
+    <a href="read.html" class="update-item"><div class="update-cover" style="background:linear-gradient(135deg,#1a1505,#3d2a0a);color:rgba(245,158,11,0.3)">NT</div><div class="update-info"><div class="update-title">Nebula Throne</div><div class="update-chapter">Chapter 12 — The First Sector</div><div class="update-author">StarForge</div></div><div class="update-time">5 hr ago</div></a>
+    <a href="read.html" class="update-item"><div class="update-cover" style="background:linear-gradient(135deg,#050d1a,#0a2040);color:rgba(59,130,246,0.3)">SO</div><div class="update-info"><div class="update-title">System Override</div><div class="update-chapter">Chapter 203 — Firewall</div><div class="update-author">ByteKnight</div></div><div class="update-time">7 hr ago</div></a>
+    <a href="read.html" class="update-item"><div class="update-cover" style="background:linear-gradient(135deg,#1a0a05,#3d1a0a);color:rgba(249,115,22,0.3)">LS</div><div class="update-info"><div class="update-title">Last Signal</div><div class="update-chapter">Chapter 312 — Transmission End ✓</div><div class="update-author">EchoWriter</div></div><div class="update-time">12 hr ago</div></a>
+    <a href="read.html" class="update-item"><div class="update-cover" style="background:linear-gradient(135deg,#050a1a,#0a153d);color:rgba(99,102,241,0.3)">GE</div><div class="update-info"><div class="update-title">Galactic Empire: Rise</div><div class="update-chapter">Chapter 88 — War Council</div><div class="update-author">GalaxyCraft</div></div><div class="update-time">1 day ago</div></a>
+  </div>
+</section>
+
+<!-- GENRES -->
+<section class="genres-section">
+  <div class="section-header">
+    <div class="section-title">Browse by Genre</div>
+    <a href="genres.html" class="section-link">All Genres →</a>
+  </div>
+  <div class="genres-grid">
+    <a href="browse.html?genre=scifi" class="genre-card" style="--gcolor:#00d4ff">
+      <span class="genre-icon">🚀</span>
+      <div class="genre-name">Sci-Fi</div>
+      <div class="genre-count">3,240 novels</div>
+    </a>
+    <a href="browse.html?genre=fantasy" class="genre-card" style="--gcolor:#a855f7">
+      <span class="genre-icon">⚔️</span>
+      <div class="genre-name">Fantasy</div>
+      <div class="genre-count">2,810 novels</div>
+    </a>
+    <a href="browse.html?genre=action" class="genre-card" style="--gcolor:#f97316">
+      <span class="genre-icon">⚡</span>
+      <div class="genre-name">Action</div>
+      <div class="genre-count">1,990 novels</div>
+    </a>
+    <a href="browse.html?genre=system" class="genre-card" style="--gcolor:#10b981">
+      <span class="genre-icon">🖥️</span>
+      <div class="genre-name">System/LitRPG</div>
+      <div class="genre-count">1,450 novels</div>
+    </a>
+    <a href="browse.html?genre=thriller" class="genre-card" style="--gcolor:#ef4444">
+      <span class="genre-icon">🔍</span>
+      <div class="genre-name">Thriller</div>
+      <div class="genre-count">980 novels</div>
+    </a>
+    <a href="browse.html?genre=reborn" class="genre-card" style="--gcolor:#f59e0b">
+      <span class="genre-icon">🔄</span>
+      <div class="genre-name">Reborn/Isekai</div>
+      <div class="genre-count">1,120 novels</div>
+    </a>
+    <a href="browse.html?genre=horror" class="genre-card" style="--gcolor:#6366f1">
+      <span class="genre-icon">👁️</span>
+      <div class="genre-name">Horror</div>
+      <div class="genre-count">620 novels</div>
+    </a>
+    <a href="browse.html?genre=mystery" class="genre-card" style="--gcolor:#06b6d4">
+      <span class="genre-icon">🌀</span>
+      <div class="genre-name">Mystery</div>
+      <div class="genre-count">740 novels</div>
+    </a>
+    <a href="browse.html?genre=historical" class="genre-card" style="--gcolor:#84cc16">
+      <span class="genre-icon">📜</span>
+      <div class="genre-name">Historical</div>
+      <div class="genre-count">510 novels</div>
+    </a>
+    <a href="browse.html?genre=mecha" class="genre-card" style="--gcolor:#38bdf8">
+      <span class="genre-icon">🤖</span>
+      <div class="genre-name">Mecha</div>
+      <div class="genre-count">380 novels</div>
+    </a>
+    <a href="browse.html?genre=apocalypse" class="genre-card" style="--gcolor:#fb7185">
+      <span class="genre-icon">☄️</span>
+      <div class="genre-name">Apocalypse</div>
+      <div class="genre-count">690 novels</div>
+    </a>
+    <a href="browse.html?genre=martial" class="genre-card" style="--gcolor:#fbbf24">
+      <span class="genre-icon">🥋</span>
+      <div class="genre-name">Martial Arts</div>
+      <div class="genre-count">850 novels</div>
+    </a>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-banner">
+    <div class="cta-bg"></div>
+    <div class="cta-lines"></div>
+    <div class="cta-content">
+      <h2>Ready to <span>Write Your World?</span></h2>
+      <p>Join thousands of authors publishing their stories on Space Novels. Free tools, global audience, and full creative control.</p>
+    </div>
+    <div class="cta-actions">
+      <a href="auth.html#register" class="btn-primary btn-lg">Start Writing Free</a>
+      <a href="write.html" class="btn-ghost btn-lg">Learn More</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">SPACE NOVELS</div>
+      <p>The universe of stories. Read and write web novels across all genres — from science fiction to fantasy, thriller to mystery.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Discover</h4>
+      <ul>
+        <li><a href="browse.html">Browse All</a></li>
+        <li><a href="rankings.html">Rankings</a></li>
+        <li><a href="genres.html">Genres</a></li>
+        <li><a href="browse.html?sort=new">New Arrivals</a></li>
+        <li><a href="browse.html?filter=completed">Completed</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Write</h4>
+      <ul>
+        <li><a href="write.html">Start Writing</a></li>
+        <li><a href="dashboard.html">Author Dashboard</a></li>
+        <li><a href="write.html#guide">Writing Guide</a></li>
+        <li><a href="news.html">Contests</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Platform</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Content Policy</a></li>
+        <li><a href="#">Support</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Space Novels · All rights reserved</p>
+    <div class="lang-switch">
+      <button class="lang-btn active">EN</button>
+      <button class="lang-btn">AR</button>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── STARS ──
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function initStars() {
+  stars = [];
+  for (let i = 0; i < 220; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.4,
+      a: Math.random(),
+      speed: 0.0003 + Math.random() * 0.0005,
+      twinkle: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const t = Date.now() * 0.001;
+  stars.forEach(s => {
+    s.twinkle += s.speed * 60;
+    const alpha = s.a * (0.5 + 0.5 * Math.sin(s.twinkle));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(180,220,255,${alpha})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+
+resize();
+initStars();
+drawStars();
+window.addEventListener('resize', () => { resize(); initStars(); });
+
+// ── SEARCH ──
+document.querySelector('.search-btn').addEventListener('click', function() {
+  const q = document.querySelector('.search-bar input').value.trim();
+  if (q) window.location.href = `browse.html?q=${encodeURIComponent(q)}`;
+});
+document.querySelector('.search-bar input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') document.querySelector('.search-btn').click();
+});
+
+// ── LANG SWITCH ──
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    if (this.textContent === 'AR') {
+      document.documentElement.setAttribute('lang', 'ar');
+      document.documentElement.setAttribute('dir', 'rtl');
+    } else {
+      document.documentElement.setAttribute('lang', 'en');
+      document.documentElement.setAttribute('dir', 'ltr');
+    }
+  });
+});
+
+// ── NAVBAR SCROLL ──
+window.addEventListener('scroll', function() {
+  const nav = document.querySelector('nav');
+  if (window.scrollY > 50) {
+    nav.style.background = 'rgba(4,5,15,0.97)';
+  } else {
+    nav.style.background = 'rgba(4,5,15,0.85)';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Void Protocol — Space Novels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#04050f;--bg2:#070818;--bg3:#0b0d1e;--card:#0d0f22;--card2:#111428;
+  --border:#1a1d3a;--border2:#242850;
+  --accent:#00d4ff;--accent2:#0099cc;--accent3:#7c3aed;--accent4:#a855f7;
+  --gold:#f59e0b;--green:#10b981;--red:#ef4444;--orange:#f97316;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#475569;
+  --glow:0 0 20px rgba(0,212,255,0.3);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow-x:hidden;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.025) 2px,rgba(0,0,0,0.025) 4px);pointer-events:none;z-index:9999;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:64px;background:rgba(4,5,15,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:900;letter-spacing:.1em;color:var(--accent);text-decoration:none;text-shadow:var(--glow);}
+.nav-logo span{color:var(--text2);font-weight:400;}
+.nav-links{display:flex;align-items:center;gap:2rem;list-style:none;}
+.nav-links a{color:var(--text2);text-decoration:none;font-size:.9rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;transition:color .2s;}
+.nav-links a:hover{color:var(--accent);}
+.nav-actions{display:flex;align-items:center;gap:1rem;}
+.btn-ghost{padding:.4rem 1.2rem;border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:'Rajdhani',sans-serif;font-size:.85rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);box-shadow:var(--glow);}
+.btn-primary{padding:.4rem 1.4rem;background:var(--accent);border:1px solid var(--accent);color:var(--bg);font-family:'Rajdhani',sans-serif;font-size:.85rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;}
+.btn-primary:hover{background:var(--accent2);box-shadow:var(--glow);}
+
+/* BREADCRUMB */
+.breadcrumb{padding:5rem 4rem 0;display:flex;align-items:center;gap:.5rem;font-size:.78rem;color:var(--text3);}
+.breadcrumb a{color:var(--text3);text-decoration:none;transition:color .2s;}
+.breadcrumb a:hover{color:var(--accent);}
+.breadcrumb span{color:var(--text3);}
+
+/* NOVEL HERO */
+.novel-hero{display:grid;grid-template-columns:240px 1fr;gap:3rem;padding:2rem 4rem 3rem;align-items:start;}
+
+.cover-block{position:sticky;top:80px;}
+.cover-art{width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:3rem;font-weight:900;border:1px solid var(--border2);background:linear-gradient(135deg,#0a0520 0%,#1a0a40 40%,#0d1a40 70%,#05101a 100%);color:rgba(0,212,255,0.15);position:relative;overflow:hidden;}
+.cover-art::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 60%,rgba(4,5,15,0.8));}
+
+.cover-actions{display:flex;flex-direction:column;gap:.8rem;margin-top:1.2rem;}
+.btn-read{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.9rem;background:var(--accent);border:none;color:var(--bg);font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .2s;text-decoration:none;width:100%;}
+.btn-read:hover{background:var(--accent2);box-shadow:var(--glow);}
+.btn-lib{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.8rem;background:transparent;border:1px solid var(--border2);color:var(--text2);font-family:'Rajdhani',sans-serif;font-size:.85rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .2s;width:100%;}
+.btn-lib:hover{border-color:var(--accent4);color:var(--accent4);}
+.btn-lib.saved{border-color:var(--accent4);color:var(--accent4);background:rgba(168,85,247,.08);}
+
+.novel-meta-block{}
+
+.novel-status-row{display:flex;align-items:center;gap:.8rem;margin-bottom:1rem;}
+.status-badge{font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.25rem .7rem;}
+.status-ongoing{background:rgba(16,185,129,.15);color:var(--green);border:1px solid rgba(16,185,129,.3);}
+.lang-badge{font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.25rem .7rem;border:1px solid var(--border2);color:var(--text3);}
+
+.novel-title-main{font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;line-height:1.15;margin-bottom:.5rem;color:var(--text);}
+.novel-subtitle{font-size:1rem;color:var(--text3);margin-bottom:1rem;font-style:italic;}
+.novel-author-row{display:flex;align-items:center;gap:.5rem;margin-bottom:1.5rem;}
+.author-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent3),var(--accent));display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:white;flex-shrink:0;}
+.author-name{font-size:.9rem;color:var(--text2);font-weight:600;}
+.author-name a{color:var(--accent);text-decoration:none;}
+
+.stats-row{display:flex;align-items:center;gap:2rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+.stat-box{text-align:center;}
+.stat-box .num{font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;color:var(--text);line-height:1;}
+.stat-box .lbl{font-size:.68rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-top:.2rem;}
+
+.rating-display{display:flex;align-items:center;gap:.8rem;margin-bottom:1.5rem;}
+.stars-big{color:var(--gold);font-size:1.3rem;letter-spacing:.1em;}
+.rating-num{font-family:'Orbitron',monospace;font-size:1.5rem;font-weight:900;color:var(--gold);}
+.rating-count{font-size:.8rem;color:var(--text3);}
+
+.genres-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+.genre-tag{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.2rem .7rem;border:1px solid;cursor:pointer;transition:all .2s;text-decoration:none;}
+.genre-sci-fi{color:var(--accent);border-color:rgba(0,212,255,.3);background:rgba(0,212,255,.06);}
+.genre-system{color:var(--green);border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.06);}
+.genre-action{color:var(--orange);border-color:rgba(249,115,22,.3);background:rgba(249,115,22,.06);}
+.genre-fantasy{color:var(--accent4);border-color:rgba(168,85,247,.3);background:rgba(168,85,247,.06);}
+.genre-thriller{color:var(--red);border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.06);}
+.genre-reborn{color:var(--gold);border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.06);}
+
+.synopsis{font-size:.95rem;color:var(--text2);line-height:1.8;border-left:2px solid var(--accent);padding-left:1rem;margin-bottom:1.5rem;}
+.synopsis-more{color:var(--accent);background:none;border:none;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:.85rem;font-weight:600;letter-spacing:.05em;padding:0;margin-top:.5rem;display:block;}
+
+.tags-row{display:flex;gap:.4rem;flex-wrap:wrap;}
+.tag-pill{font-size:.68rem;padding:.18rem .6rem;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--text3);cursor:pointer;transition:all .2s;}
+.tag-pill:hover{border-color:var(--border2);color:var(--text2);}
+
+/* TABS */
+.tabs-section{padding:0 4rem 5rem;}
+.tabs-nav{display:flex;border-bottom:1px solid var(--border);margin-bottom:2rem;overflow-x:auto;}
+.tab-btn{padding:.8rem 1.5rem;background:none;border:none;border-bottom:2px solid transparent;color:var(--text3);font-family:'Rajdhani',sans-serif;font-size:.9rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .2s;white-space:nowrap;margin-bottom:-1px;}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tab-btn:hover:not(.active){color:var(--text2);}
+
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* CHAPTERS */
+.chapters-controls{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;flex-wrap:wrap;gap:1rem;}
+.ch-search{display:flex;align-items:center;border:1px solid var(--border);background:var(--card);overflow:hidden;}
+.ch-search input{padding:.5rem 1rem;background:transparent;border:none;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:.85rem;outline:none;width:200px;}
+.ch-search input::placeholder{color:var(--text3);}
+.ch-search button{padding:.5rem .8rem;background:transparent;border:none;border-left:1px solid var(--border);color:var(--text3);cursor:pointer;}
+.ch-sort{padding:.5rem 1rem;background:var(--card);border:1px solid var(--border);color:var(--text2);font-family:'Rajdhani',sans-serif;font-size:.82rem;outline:none;cursor:pointer;}
+.ch-sort option{background:var(--bg3);}
+
+.chapters-list{display:flex;flex-direction:column;gap:0;border:1px solid var(--border);}
+.chapter-item{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;transition:background .2s;text-decoration:none;}
+.chapter-item:last-child{border-bottom:none;}
+.chapter-item:hover{background:rgba(0,212,255,.03);}
+.chapter-item.locked{opacity:.6;}
+
+.ch-left{display:flex;align-items:center;gap:1rem;}
+.ch-num{font-family:'Orbitron',monospace;font-size:.7rem;color:var(--text3);width:50px;flex-shrink:0;}
+.ch-info .ch-title{font-size:.88rem;font-weight:600;color:var(--text);margin-bottom:.15rem;transition:color .2s;}
+.chapter-item:hover .ch-title{color:var(--accent);}
+.ch-info .ch-date{font-size:.7rem;color:var(--text3);}
+
+.ch-right{display:flex;align-items:center;gap:1rem;}
+.ch-words{font-size:.72rem;color:var(--text3);}
+.lock-icon{color:var(--gold);font-size:.85rem;}
+.free-badge{font-size:.6rem;padding:.1rem .4rem;background:rgba(16,185,129,.1);color:var(--green);border:1px solid rgba(16,185,129,.2);font-weight:700;letter-spacing:.08em;}
+.coin-badge{font-size:.6rem;padding:.1rem .4rem;background:rgba(245,158,11,.1);color:var(--gold);border:1px solid rgba(245,158,11,.2);font-weight:700;letter-spacing:.08em;display:flex;align-items:center;gap:.2rem;}
+
+.chapters-pagination{display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:1.5rem;}
+.page-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);background:transparent;color:var(--text3);font-family:'Orbitron',monospace;font-size:.7rem;cursor:pointer;transition:all .2s;}
+.page-btn.active,.page-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* COMMENTS */
+.comment-box{border:1px solid var(--border);background:var(--card);padding:1.2rem;margin-bottom:1.5rem;}
+.comment-box textarea{width:100%;background:transparent;border:none;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:.9rem;resize:none;outline:none;min-height:80px;line-height:1.6;}
+.comment-box textarea::placeholder{color:var(--text3);}
+.comment-box-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--border);}
+.char-count{font-size:.75rem;color:var(--text3);}
+
+.comments-list{display:flex;flex-direction:column;gap:1rem;}
+.comment{border:1px solid var(--border);background:var(--card);padding:1.2rem;}
+.comment-header{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem;}
+.comment-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#1a0a3d,#0a1a3d);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:var(--accent);flex-shrink:0;}
+.comment-user{font-size:.85rem;font-weight:700;color:var(--text);}
+.comment-date{font-size:.72rem;color:var(--text3);}
+.comment-text{font-size:.88rem;color:var(--text2);line-height:1.7;}
+.comment-actions{display:flex;gap:1rem;margin-top:.8rem;}
+.comment-action{background:none;border:none;color:var(--text3);font-family:'Rajdhani',sans-serif;font-size:.75rem;cursor:pointer;display:flex;align-items:center;gap:.3rem;transition:color .2s;padding:0;}
+.comment-action:hover{color:var(--accent);}
+
+/* RELATED */
+.related-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;}
+.related-card{border:1px solid var(--border);background:var(--card);cursor:pointer;transition:all .3s;text-decoration:none;display:block;}
+.related-card:hover{border-color:var(--accent);transform:translateY(-3px);}
+.related-cover{width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:1.5rem;font-weight:900;}
+.related-info{padding:.7rem .8rem;}
+.related-title{font-size:.78rem;font-weight:600;color:var(--text);margin-bottom:.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.related-meta{font-size:.68rem;color:var(--text3);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border2);}
+::-webkit-scrollbar-thumb:hover{background:var(--accent);}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">SPACE<span>NOVELS</span></a>
+  <ul class="nav-links">
+    <li><a href="browse.html">Browse</a></li>
+    <li><a href="rankings.html">Rankings</a></li>
+    <li><a href="genres.html">Genres</a></li>
+    <li><a href="news.html">News</a></li>
+    <li><a href="write.html">Write</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="auth.html" class="btn-ghost">Sign In</a>
+    <a href="auth.html#register" class="btn-primary">Join Free</a>
+  </div>
+</nav>
+
+<div class="breadcrumb">
+  <a href="index.html">Home</a> <span>/</span>
+  <a href="browse.html">Browse</a> <span>/</span>
+  <a href="browse.html?genre=scifi">Sci-Fi</a> <span>/</span>
+  <span style="color:var(--text2)">Void Protocol</span>
+</div>
+
+<div class="novel-hero">
+  <div class="cover-block">
+    <div class="cover-art">VOID</div>
+    <div class="cover-actions">
+      <a href="read.html" class="btn-read">▶ Read Now</a>
+      <button class="btn-lib" id="libBtn" onclick="toggleLib()">♡ Add to Library</button>
+    </div>
+  </div>
+
+  <div class="novel-meta-block">
+    <div class="novel-status-row">
+      <span class="status-badge status-ongoing">Ongoing</span>
+      <span class="lang-badge">English</span>
+      <span class="lang-badge" style="color:var(--accent);border-color:rgba(0,212,255,.3)">Original</span>
+    </div>
+
+    <div class="novel-title-main">VOID PROTOCOL</div>
+    <div class="novel-subtitle">The Last Administrator</div>
+
+    <div class="novel-author-row">
+      <div class="author-avatar">NX</div>
+      <div>
+        <div class="author-name">by <a href="#">NexusWriter</a></div>
+        <div style="font-size:.72rem;color:var(--text3);">Member since 2022 · 3 novels published</div>
+      </div>
+    </div>
+
+    <div class="rating-display">
+      <span class="stars-big">★★★★★</span>
+      <span class="rating-num">4.9</span>
+      <span class="rating-count">/ 5.0 · 12,340 ratings</span>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box"><div class="num">847</div><div class="lbl">Chapters</div></div>
+      <div class="stat-box"><div class="num">4.2M</div><div class="lbl">Reads</div></div>
+      <div class="stat-box"><div class="num">18.4K</div><div class="lbl">Comments</div></div>
+      <div class="stat-box"><div class="num">94K</div><div class="lbl">Followers</div></div>
+      <div class="stat-box"><div class="num" style="color:var(--gold)">3h ago</div><div class="lbl">Last Update</div></div>
+    </div>
+
+    <div class="genres-row">
+      <a href="browse.html?genre=scifi" class="genre-tag genre-sci-fi">Sci-Fi</a>
+      <a href="browse.html?genre=system" class="genre-tag genre-system">System</a>
+      <a href="browse.html?genre=action" class="genre-tag genre-action">Action</a>
+      <a href="browse.html?genre=thriller" class="genre-tag genre-thriller">Thriller</a>
+    </div>
+
+    <div class="synopsis" id="synopsis">
+      In the year 2387, the Galactic Administration collapsed after an unknown virus wiped every AI system in the known universe — except one. Zhang Wei, a low-ranking maintenance technician, wakes up to find a dying system message flashing across his retinal display: <em>"You are the Last Administrator. Protocol VOID is active."</em>
+      <br><br>
+      Armed with a mysterious system no one else can see, Zhang Wei must navigate the ruins of civilization, rebuild the network from scratch, and uncover who — or what — destroyed the universe's greatest achievement. The answer lies deeper than code.
+    </div>
+    <button class="synopsis-more" onclick="expandSynopsis()">Read more ↓</button>
+
+    <div class="tags-row">
+      <span class="tag-pill">Post-Apocalyptic</span>
+      <span class="tag-pill">System Integration</span>
+      <span class="tag-pill">Strong Protagonist</span>
+      <span class="tag-pill">Galactic Scale</span>
+      <span class="tag-pill">Mystery</span>
+      <span class="tag-pill">Slow Burn</span>
+      <span class="tag-pill">AI</span>
+      <span class="tag-pill">Hacker</span>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-section">
+  <div class="tabs-nav">
+    <button class="tab-btn active" onclick="switchTab('chapters')">Chapters (847)</button>
+    <button class="tab-btn" onclick="switchTab('comments')">Comments (18.4K)</button>
+    <button class="tab-btn" onclick="switchTab('related')">Related Novels</button>
+    <button class="tab-btn" onclick="switchTab('about')">About Author</button>
+  </div>
+
+  <!-- CHAPTERS TAB -->
+  <div class="tab-content active" id="tab-chapters">
+    <div class="chapters-controls">
+      <div style="display:flex;gap:.8rem;align-items:center;">
+        <div class="ch-search">
+          <input type="text" placeholder="Search chapter...">
+          <button>🔍</button>
+        </div>
+        <select class="ch-sort">
+          <option>Oldest First</option>
+          <option>Newest First</option>
+        </select>
+      </div>
+      <div style="font-size:.8rem;color:var(--text3);">740 Free · 107 Premium</div>
+    </div>
+
+    <div class="chapters-list">
+      <a href="read.html" class="chapter-item">
+        <div class="ch-left"><div class="ch-num">CH. 847</div><div class="ch-info"><div class="ch-title">The Final Sequence</div><div class="ch-date">Mar 15, 2025</div></div></div>
+        <div class="ch-right"><div class="ch-words">4,200 words</div><div class="coin-badge">⚡ 5 coins</div></div>
+      </a>
+      <a href="read.html" class="chapter-item locked">
+        <div class="ch-left"><div class="ch-num">CH. 846</div><div class="ch-info"><div class="ch-title">Echo of the Void</div><div class="ch-date">Mar 12, 2025</div></div></div>
+        <div class="ch-right"><div class="ch-words">3,800 words</div><div class="coin-badge">⚡ 5 coins</div></div>
+      </a>
+      <a href="read.html" class="chapter-item locked">
+        <div class="ch-left"><div class="ch-num">CH. 845</div><div class="ch-info"><div class="ch-title">Protocol Delta</div><div class="ch-date">Mar 10, 2025</div></div></div>
+        <div class="ch-right"><div class="ch-words">3,600 words</div><div class="coin-badge">⚡ 5 coins</div></div>
+      </a>
+      <a href="read.html" class="chapter-item">
+        <div class="ch-left"><div class="ch-num">CH. 100</div><div class="ch-info"><div class="ch-title">The First Fracture</div><div class="ch-date">Jan 5, 2024</div></div></div>
+        <div class="ch-right"><div class="ch-words">3,100 words</div><div class="free-badge">FREE</div></div>
+      </a>
+      <a href="read.html" class="chapter-item">
+        <div class="ch-left"><div class="ch-num">CH. 2</div><div class="ch-info"><div class="ch-title">Activation Sequence</div><div class="ch-date">Jun 2, 2023</div></div></div>
+        <div class="ch-right"><div class="ch-words">2,800 words</div><div class="free-badge">FREE</div></div>
+      </a>
+      <a href="read.html" class="chapter-item">
+        <div class="ch-left"><div class="ch-num">CH. 1</div><div class="ch-info"><div class="ch-title">System: VOID — You Are the Last Administrator</div><div class="ch-date">Jun 1, 2023</div></div></div>
+        <div class="ch-right"><div class="ch-words">2,400 words</div><div class="free-badge">FREE</div></div>
+      </a>
+    </div>
+
+    <div class="chapters-pagination">
+      <button class="page-btn active">1</button>
+      <button class="page-btn">2</button>
+      <button class="page-btn">3</button>
+      <span style="color:var(--text3);font-size:.8rem;padding:0 .5rem">...</span>
+      <button class="page-btn">85</button>
+    </div>
+  </div>
+
+  <!-- COMMENTS TAB -->
+  <div class="tab-content" id="tab-comments">
+    <div class="comment-box">
+      <textarea placeholder="Share your thoughts about this novel..." id="commentText" oninput="updateCount()"></textarea>
+      <div class="comment-box-footer">
+        <span class="char-count" id="charCount">0 / 500</span>
+        <button class="btn-primary" style="padding:.4rem 1.2rem;font-size:.8rem;" onclick="postComment()">Post Comment</button>
+      </div>
+    </div>
+    <div class="comments-list" id="commentsList">
+      <div class="comment">
+        <div class="comment-header"><div class="comment-avatar">VK</div><div><div class="comment-user">VoidKnight_99</div><div class="comment-date">2 days ago</div></div></div>
+        <div class="comment-text">Chapter 847 just broke me. The way NexusWriter tied everything back to the first chapter — the "Last Administrator" line hits completely different now. Absolute masterpiece of foreshadowing.</div>
+        <div class="comment-actions">
+          <button class="comment-action">👍 234</button>
+          <button class="comment-action">💬 Reply</button>
+        </div>
+      </div>
+      <div class="comment">
+        <div class="comment-header"><div class="comment-avatar" style="background:linear-gradient(135deg,#1a0a3d,#3d0a1a)">SR</div><div><div class="comment-user">StarReader</div><div class="comment-date">3 days ago</div></div></div>
+        <div class="comment-text">I've been following this since chapter 1. Two years and 847 chapters later, this is still the best novel on this platform. Nobody builds a system like NexusWriter.</div>
+        <div class="comment-actions">
+          <button class="comment-action">👍 178</button>
+          <button class="comment-action">💬 Reply</button>
+        </div>
+      </div>
+      <div class="comment">
+        <div class="comment-header"><div class="comment-avatar" style="background:linear-gradient(135deg,#051a10,#0a3d20)">GM</div><div><div class="comment-user">GalacticMind</div><div class="comment-date">5 days ago</div></div></div>
+        <div class="comment-text">The lore depth in this novel is insane. I made a whole spreadsheet tracking the network protocols and it all connects. Zhang Wei's growth from chapter 1 to now is one of the best character arcs I've ever read.</div>
+        <div class="comment-actions">
+          <button class="comment-action">👍 312</button>
+          <button class="comment-action">💬 Reply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RELATED TAB -->
+  <div class="tab-content" id="tab-related">
+    <div class="related-grid">
+      <a href="novel.html" class="related-card">
+        <div class="related-cover" style="background:linear-gradient(135deg,#051a0a,#0a3d1a);color:rgba(16,185,129,.2)">EA</div>
+        <div class="related-info"><div class="related-title">Emperor's Algorithm</div><div class="related-meta">★ 4.5 · 340 ch</div></div>
+      </a>
+      <a href="novel.html" class="related-card">
+        <div class="related-cover" style="background:linear-gradient(135deg,#1a0505,#3d0a0a);color:rgba(239,68,68,.2)">IA</div>
+        <div class="related-info"><div class="related-title">Iron Ascension</div><div class="related-meta">★ 4.8 · 412 ch</div></div>
+      </a>
+      <a href="novel.html" class="related-card">
+        <div class="related-cover" style="background:linear-gradient(135deg,#0d0520,#1a0a3d);color:rgba(168,85,247,.2)">DM</div>
+        <div class="related-info"><div class="related-title">Dark Matter Protocol</div><div class="related-meta">★ 4.6 · 289 ch</div></div>
+      </a>
+      <a href="novel.html" class="related-card">
+        <div class="related-cover" style="background:linear-gradient(135deg,#050d1a,#0a2040);color:rgba(59,130,246,.2)">SO</div>
+        <div class="related-info"><div class="related-title">System Override</div><div class="related-meta">★ 4.4 · 203 ch</div></div>
+      </a>
+      <a href="novel.html" class="related-card">
+        <div class="related-cover" style="background:linear-gradient(135deg,#1a1505,#3d2a0a);color:rgba(245,158,11,.2)">NT</div>
+        <div class="related-info"><div class="related-title">Nebula Throne</div><div class="related-meta">★ 4.3 · 12 ch</div></div>
+      </a>
+    </div>
+  </div>
+
+  <!-- ABOUT TAB -->
+  <div class="tab-content" id="tab-about">
+    <div style="display:flex;gap:2rem;align-items:flex-start;border:1px solid var(--border);background:var(--card);padding:2rem;">
+      <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent3),var(--accent));display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900;color:white;flex-shrink:0;">NX</div>
+      <div>
+        <div style="font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;color:var(--text);margin-bottom:.3rem;">NexusWriter</div>
+        <div style="font-size:.78rem;color:var(--text3);margin-bottom:1rem;">Member since June 2022 · 847 chapters published</div>
+        <div style="font-size:.9rem;color:var(--text2);line-height:1.8;max-width:600px;">A sci-fi enthusiast who believes the best stories are built on logic and wonder in equal measure. Writing Void Protocol since 2023, updated 3x weekly. Thank you all for 4 million reads — this story is as much yours as mine.</div>
+        <div style="display:flex;gap:1rem;margin-top:1rem;">
+          <span style="font-size:.78rem;color:var(--text3);">📚 3 Novels</span>
+          <span style="font-size:.78rem;color:var(--text3);">👥 94K Followers</span>
+          <span style="font-size:.78rem;color:var(--text3);">⭐ Verified Author</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function toggleLib() {
+  const btn = document.getElementById('libBtn');
+  if (btn.classList.contains('saved')) {
+    btn.classList.remove('saved');
+    btn.textContent = '♡ Add to Library';
+  } else {
+    btn.classList.add('saved');
+    btn.textContent = '♥ In Library';
+  }
+}
+
+function expandSynopsis() {
+  const s = document.getElementById('synopsis');
+  s.style.maxHeight = 'none';
+  event.target.style.display = 'none';
+}
+
+function updateCount() {
+  const t = document.getElementById('commentText').value;
+  document.getElementById('charCount').textContent = t.length + ' / 500';
+}
+
+function postComment() {
+  const t = document.getElementById('commentText').value.trim();
+  if (!t) return;
+  const list = document.getElementById('commentsList');
+  const div = document.createElement('div');
+  div.className = 'comment';
+  div.innerHTML = `<div class="comment-header"><div class="comment-avatar" style="background:linear-gradient(135deg,#0a1a3d,#1a0a3d)">ME</div><div><div class="comment-user">You</div><div class="comment-date">Just now</div></div></div><div class="comment-text">${t}</div><div class="comment-actions"><button class="comment-action">👍 0</button></div>`;
+  list.insertBefore(div, list.firstChild);
+  document.getElementById('commentText').value = '';
+  document.getElementById('charCount').textContent = '0 / 500';
+}
+</script>
+</body>
+</html>
